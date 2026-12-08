@@ -1,0 +1,65 @@
+﻿<Window x:Class="Lda.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LDA — генерация и проверка Windows-событий"
+        Width="1280" Height="820" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1419" Foreground="#E8EEF7"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <DockPanel>
+      <StackPanel>
+        <TextBlock FontSize="28" FontWeight="SemiBold">
+          <Run Text="LDA"/>
+          <Run Text="  ·  Event Lab" FontSize="16" Foreground="#94A3B8"/>
+        </TextBlock>
+        <TextBlock Text="Нативный движок .NET · проверка Event Log · безопасный откат"
+                   Foreground="#94A3B8" Margin="0,4,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="TxtAdmin" DockPanel.Dock="Right" VerticalAlignment="Center"
+                 Foreground="#FBBF24" Text="Права: ?"/>
+    </DockPanel>
+
+    <WrapPanel Grid.Row="1" Margin="0,14,0,10">
+      <Button x:Name="BtnSelectSupported" Content="Только SUPPORTED" Margin="0,0,8,8" Padding="12,8" Click="BtnSelectSupported_Click"/>
+      <Button x:Name="BtnClear" Content="Снять выбор" Margin="0,0,8,8" Padding="12,8" Click="BtnClear_Click"/>
+      <Button x:Name="BtnRun" Content="▶  Запустить выбранные" Margin="0,0,8,8" Padding="14,8"
+              Background="#2563EB" Foreground="White" FontWeight="SemiBold" Click="BtnRun_Click"/>
+      <Button x:Name="BtnExport" Content="Экспорт задачи (.ps1)" Margin="0,0,8,8" Padding="12,8" Click="BtnExport_Click"/>
+      <CheckBox x:Name="ChkConfirm" Content="Подтверждаю необратимые" Margin="8,8,12,8" VerticalAlignment="Center"/>
+      <CheckBox x:Name="ChkDomain" Content="AD consent" Margin="0,8,12,8" VerticalAlignment="Center"/>
+      <CheckBox x:Name="ChkParallel" Content="Параллельно (до 3)" IsChecked="True" Margin="0,8,12,8" VerticalAlignment="Center"/>
+      <TextBlock x:Name="TxtSelected" VerticalAlignment="Center" Foreground="#93C5FD" Text="Выбрано: 0"/>
+    </WrapPanel>
+
+    <DataGrid x:Name="GridCatalog" Grid.Row="2"
+              AutoGenerateColumns="False" CanUserAddRows="False"
+              HeadersVisibility="Column" SelectionMode="Extended"
+              Background="#121A24" Foreground="#E8EEF7"
+              RowBackground="#121A24" AlternatingRowBackground="#152033"
+              BorderBrush="#334155" GridLinesVisibility="Horizontal"
+              IsReadOnly="False">
+      <DataGrid.Columns>
+        <DataGridCheckBoxColumn Header="Выбор" Binding="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="64"/>
+        <DataGridTextColumn Header="ID" Binding="{Binding EventId}" Width="64" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Что это" Binding="{Binding NameRu}" Width="*" MinWidth="200" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Журнал" Binding="{Binding ChannelShort}" Width="100" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Статус" Binding="{Binding SupportStatusRu}" Width="140" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Откат" Binding="{Binding Rollback}" Width="110" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Ключ" Binding="{Binding CatalogKey}" Width="260" IsReadOnly="True"/>
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <DockPanel Grid.Row="3" Margin="0,10,0,0">
+      <TextBlock x:Name="TxtStatus" Text="Готово" Foreground="#94A3B8"/>
+      <ProgressBar x:Name="Progress" Height="8" Width="220" DockPanel.Dock="Right" Minimum="0" Maximum="100" Value="0"/>
+    </DockPanel>
+  </Grid>
+</Window>

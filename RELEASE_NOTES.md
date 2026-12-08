@@ -1,16 +1,18 @@
-# LDA 1.3.0
+# LDA 1.4.0 (native)
 
 ## Что нового
 
-- Брендинг и публичные имена везде: **LDA**
-- Модуль экспорта клиентской задачи: один `.ps1` по выбранным событиям (с откатом)
-- Параллельный батч без повторного init/auditpol на каждое событие
-- Релизные архивы собираются в `Releases\LDA-<version>.zip`
+- Нативный движок **C# / .NET 8** + WPF GUI (`LDA.exe`)
+- CLI `lda.exe`: `run`, `export-task`, `list`
+- Экспорт клиентской задачи: self-extracting `.ps1` с native payload и откатом
+- Платформа: каталог, batch (parallel ≤3), audit once-per-batch, verify по RecordId, отчёты JSON/CSV/TXT
+- CI: GitHub Actions build/test; package on tag `v*`
+- Legacy PowerShell сохранён в `legacy/powershell/`
 
-## Как взять релиз
+## Установка
 
-1. Скачайте `LDA-1.3.0.zip` из Assets этого Release
-2. Проверьте SHA256 из `LDA-1.3.0.zip.sha256`
-3. Распакуйте и запустите `Start-LDA.bat` или `LDA.ps1`
+1. Скачайте `LDA-1.4.0.zip`
+2. Распакуйте
+3. Запустите `Start-LDA.bat` или `LDA.exe` от администратора
 
-Инструкция: см. [USAGE.md](USAGE.md)
+См. [docs/USAGE.md](docs/USAGE.md)

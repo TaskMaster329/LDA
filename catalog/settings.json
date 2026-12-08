@@ -1,0 +1,32 @@
+﻿{
+  "version": "1.4.0",
+  "displayName": "LDA",
+  "displayNameRu": "LDA",
+  "verifier": {
+    "timeoutSeconds": 12,
+    "pollIntervalMs": 400,
+    "maxEventsToScan": 200
+  },
+  "rollback": {
+    "enabled": true,
+    "verifyAfterRollback": true,
+    "keepStateOnFailure": true
+  },
+  "execution": {
+    "stopOnError": false,
+    "delayBetweenEventsMs": 400,
+    "confirmIrreversible": true,
+    "maxParallel": 3,
+    "parallelEnabled": true
+  },
+  "testObjects": {
+    "namePrefix": "LDA_",
+    "passwordLength": 24,
+    "serviceBinPath": "C:\\Windows\\System32\\cmd.exe /c exit 0"
+  },
+  "domain": {
+    "enabled": false,
+    "requireExplicitConsent": true,
+    "testOuDn": ""
+  }
+}

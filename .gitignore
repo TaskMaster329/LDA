@@ -5,6 +5,12 @@ State/backups/
 Exports/
 dist/
 Releases/
+publish/
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
 *.zip
 *.zip.sha256
 *.msi
@@ -12,3 +18,4 @@ Releases/
 Thumbs.db
 _*.ps1
 !Modules/Generators/_Init.ps1
+!legacy/powershell/Modules/Generators/_Init.ps1

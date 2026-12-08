@@ -1,0 +1,207 @@
+using Lda.Core.Audit;
+using Lda.Core.Catalog;
+using Lda.Core.Models;
+using Lda.Core.Reporting;
+using Lda.Core.Rollback;
+using Lda.Core.Verify;
+
+namespace Lda.Core.Orchestration;
+
+public sealed class BatchOrchestrator
+{
+    private readonly CatalogService _catalog;
+    private readonly AuditManager _audit = new();
+    private readonly EventVerifier _verifier = new();
+    private readonly RollbackManager _rollback = new();
+    private readonly ReportExporter _reports = new();
+    private readonly Dictionary<string, IEventGenerator> _generators;
+
+    public BatchOrchestrator(CatalogService catalog, IEnumerable<IEventGenerator> generators)
+    {
+        _catalog = catalog;
+        _generators = generators.ToDictionary(g => g.CatalogKey, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task<BatchResult> RunAsync(
+        IReadOnlyList<CatalogEvent> events,
+        bool confirmIrreversible = false,
+        bool domainConsent = false,
+        IProgress<ExecutionResult>? progress = null,
+        CancellationToken ct = default)
+    {
+        var settings = _catalog.GetSettings();
+        var batchId = LdaPaths.NewExecutionId();
+        var maxParallel = settings.Execution.ParallelEnabled
+            ? Math.Clamp(settings.Execution.MaxParallel, 1, 3)
+            : 1;
+        if (events.Count <= 1) maxParallel = 1;
+
+        var auditSubs = events.SelectMany(e => e.AuditPolicy).Where(s => !string.IsNullOrWhiteSpace(s));
+        _audit.PrepareBatch(auditSubs, batchId);
+
+        LdaLog.Info($"Parallel batch: max {maxParallel} concurrent (of {events.Count})", "Core", batchId);
+
+        var results = new ExecutionResult[events.Count];
+        using var gate = new SemaphoreSlim(maxParallel, maxParallel);
+        var tasks = new List<Task>();
+
+        for (var i = 0; i < events.Count; i++)
+        {
+            var index = i;
+            var evt = events[i];
+            tasks.Add(Task.Run(async () =>
+            {
+                await gate.WaitAsync(ct).ConfigureAwait(false);
+                try
+                {
+                    var r = await ExecuteOneAsync(evt, settings, confirmIrreversible, domainConsent, ct).ConfigureAwait(false);
+                    results[index] = r;
+                    progress?.Report(r);
+                    if (settings.Execution.DelayBetweenEventsMs > 0)
+                        await Task.Delay(settings.Execution.DelayBetweenEventsMs, ct).ConfigureAwait(false);
+                }
+                finally { gate.Release(); }
+            }, ct));
+        }
+
+        await Task.WhenAll(tasks).ConfigureAwait(false);
+        _audit.RestoreBatch(batchId);
+
+        var batch = new BatchResult
+        {
+            BatchId = batchId,
+            Results = results.Where(r => r != null).ToList()!,
+            MaxParallel = maxParallel
+        };
+        batch.ReportDirectory = _reports.Export(batch);
+        return batch;
+    }
+
+    private async Task<ExecutionResult> ExecuteOneAsync(
+        CatalogEvent evt,
+        LdaSettings settings,
+        bool confirmIrreversible,
+        bool domainConsent,
+        CancellationToken ct)
+    {
+        var executionId = LdaPaths.NewExecutionId();
+        var stateDir = LdaPaths.ExecutionStateDir(executionId);
+        var result = new ExecutionResult
+        {
+            ExecutionId = executionId,
+            CatalogKey = evt.CatalogKey,
+            EventId = evt.EventId,
+            Provider = evt.Provider,
+            Channel = evt.Channel,
+            StartTime = DateTimeOffset.Now,
+            GenerationStatus = GenerationStatus.Preparing
+        };
+
+        try
+        {
+            if (evt.SupportStatus == "UNSUPPORTED")
+            {
+                result.GenerationStatus = GenerationStatus.Skipped;
+                result.Message = evt.Limitations;
+                result.RollbackStatus = "NOT_REQUIRED";
+                return Finish(result);
+            }
+
+            if (evt.SupportStatus == "MANUAL")
+            {
+                result.GenerationStatus = GenerationStatus.ManualRequired;
+                result.Message = evt.PlannedActions;
+                result.RollbackStatus = "NOT_REQUIRED";
+                return Finish(result);
+            }
+
+            if (evt.RequiresConfirmation && !confirmIrreversible)
+            {
+                result.GenerationStatus = GenerationStatus.Skipped;
+                result.Message = "Требуется подтверждение (requiresConfirmation)";
+                result.RollbackStatus = "NOT_REQUIRED";
+                return Finish(result);
+            }
+
+            if (!_generators.TryGetValue(evt.CatalogKey, out var gen))
+            {
+                result.GenerationStatus = GenerationStatus.Skipped;
+                result.Message = "Нет нативного генератора для ключа";
+                result.RollbackStatus = "NOT_REQUIRED";
+                return Finish(result);
+            }
+
+            _rollback.NewJournal(executionId);
+            result.GenerationStatus = GenerationStatus.Generating;
+            var watermark = _verifier.GetWatermark(evt.Channel, evt.EventId);
+            var genStart = DateTimeOffset.Now;
+
+            var ctx = new GenerationContext
+            {
+                ExecutionId = executionId,
+                Event = evt,
+                Settings = settings,
+                StateDir = stateDir,
+                Marker = executionId,
+                DomainConsent = domainConsent,
+                RegisterRollback = a => _rollback.Register(executionId, a)
+            };
+
+            GeneratorResult genResult;
+            try
+            {
+                genResult = await gen.GenerateAsync(ctx, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                result.GenerationStatus = GenerationStatus.Failed;
+                result.Error = ex.Message;
+                result.Message = ex.Message;
+                result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "SKIPPED";
+                return Finish(result);
+            }
+
+            if (genResult.Status is GenerationStatus.Skipped or GenerationStatus.ManualRequired or GenerationStatus.Failed)
+            {
+                result.GenerationStatus = genResult.Status;
+                result.Message = genResult.Message;
+                result.Error = genResult.Error;
+                result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "NOT_REQUIRED";
+                return Finish(result);
+            }
+
+            result.GenerationStatus = GenerationStatus.Verifying;
+            var (found, recordId) = await _verifier.WaitForEventAsync(evt, watermark, genStart, settings.Verifier, ct)
+                .ConfigureAwait(false);
+            if (found)
+            {
+                result.GenerationStatus = GenerationStatus.Generated;
+                result.EventRecordId = recordId;
+                result.Message = genResult.Message;
+            }
+            else
+            {
+                result.GenerationStatus = GenerationStatus.Timeout;
+                result.Message = "Событие не появилось в журнале за отведённое время";
+                result.Error = "TIMEOUT";
+            }
+
+            result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "SKIPPED";
+            return Finish(result);
+        }
+        catch (Exception ex)
+        {
+            result.GenerationStatus = GenerationStatus.Failed;
+            result.Error = ex.Message;
+            result.Message = ex.Message;
+            try { result.RollbackStatus = _rollback.Execute(executionId); } catch { result.RollbackStatus = "ROLLBACK_FAILED"; }
+            return Finish(result);
+        }
+    }
+
+    private static ExecutionResult Finish(ExecutionResult r)
+    {
+        r.EndTime = DateTimeOffset.Now;
+        return r;
+    }
+}

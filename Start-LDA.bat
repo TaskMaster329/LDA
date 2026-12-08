@@ -1,7 +1,16 @@
-﻿@echo off
+@echo off
 cd /d "%~dp0"
-echo Closing previous LDA windows...
-taskkill /FI "WINDOWTITLE eq LDA*" /F >nul 2>&1
-taskkill /FI "WINDOWTITLE eq Lda*" /F >nul 2>&1
-echo Starting LDA...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "%~dp0LDA.ps1"
+if exist "%~dp0publish\app\LDA.exe" (
+  start "" "%~dp0publish\app\LDA.exe"
+  exit /b 0
+)
+if exist "%~dp0src\Lda.App\bin\Release\net8.0-windows\win-x64\LDA.exe" (
+  start "" "%~dp0src\Lda.App\bin\Release\net8.0-windows\win-x64\LDA.exe"
+  exit /b 0
+)
+if exist "%~dp0src\Lda.App\bin\Release\net8.0-windows\LDA.exe" (
+  start "" "%~dp0src\Lda.App\bin\Release\net8.0-windows\LDA.exe"
+  exit /b 0
+)
+echo LDA.exe not found. Run: powershell -File .\build\Publish-LDA.ps1
+pause
