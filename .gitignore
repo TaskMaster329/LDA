@@ -11,3 +11,4 @@ Releases/
 .DS_Store
 Thumbs.db
 _*.ps1
+!Modules/Generators/_Init.ps1

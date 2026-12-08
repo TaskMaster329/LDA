@@ -1,0 +1,1 @@
+# Lda generator bootstrap (optional shared helpers)
