@@ -1,8 +1,12 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Lda.Core;
 using Lda.Core.Catalog;
 using Lda.Core.Models;
@@ -16,57 +20,246 @@ namespace Lda.App;
 public partial class MainWindow : Window
 {
     private readonly CatalogService _catalog = new();
-    private readonly ObservableCollection<CatalogRow> _rows = new();
+    private readonly ObservableCollection<CatalogRow> _all = new();
+    private readonly ObservableCollection<CatalogRow> _visible = new();
+    private readonly ObservableCollection<ResultRow> _results = new();
+    private CatalogRow? _details;
+    private CancellationTokenSource? _cts;
+    private string? _lastReportDir;
 
     public MainWindow()
     {
         InitializeComponent();
-        TxtAdmin.Text = LdaPaths.IsAdmin() ? "Права: Administrator" : "Права: обычный пользователь (нужен Admin)";
+        Title = "LDA";
+        TxtAdminBadge.Text = LdaPaths.IsAdmin() ? "Права: Administrator" : "Права: нужен Admin";
+        TxtVersion.Text = "v" + LdaPaths.GetVersion();
+        GridCatalog.ItemsSource = _visible;
+        GridResults.ItemsSource = _results;
         LoadCatalog();
+        LoadSettingsUi();
+        RefreshReports();
+        ShowPage("Home");
     }
 
     private void LoadCatalog()
     {
-        _rows.Clear();
-        foreach (var e in _catalog.GetEvents())
-            _rows.Add(CatalogRow.From(e));
-        GridCatalog.ItemsSource = _rows;
+        _all.Clear();
+        foreach (var e in _catalog.GetEvents(reload: true))
+        {
+            var row = CatalogRow.From(e);
+            row.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(CatalogRow.Selected))
+                    Dispatcher.Invoke(UpdateSelected);
+            };
+            _all.Add(row);
+        }
+
+        CmbProvider.ItemsSource = BuildFilter(_all.Select(r => r.Provider));
+        CmbChannel.ItemsSource = BuildFilter(_all.Select(r => r.ChannelShort));
+        CmbCategory.ItemsSource = BuildFilter(_all.Select(r => r.Category));
+        CmbStatus.ItemsSource = new[] { "(все)", "SUPPORTED", "CONDITIONAL", "MANUAL", "UNSUPPORTED" };
+        CmbProvider.SelectedIndex = 0;
+        CmbChannel.SelectedIndex = 0;
+        CmbCategory.SelectedIndex = 0;
+        CmbStatus.SelectedIndex = 0;
+
+        ApplyFilter();
+        UpdateStats();
+        TxtStatus.Text = $"Каталог LDA: {_all.Count} событий";
+    }
+
+    private static List<string> BuildFilter(IEnumerable<string> values)
+    {
+        var list = new List<string> { "(все)" };
+        list.AddRange(values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct().OrderBy(v => v));
+        return list;
+    }
+
+    private void ApplyFilter()
+    {
+        IEnumerable<CatalogRow> q = _all;
+        if (int.TryParse(TxtFilterId.Text?.Trim(), out var id))
+            q = q.Where(r => r.EventId == id);
+        var name = TxtFilterName.Text?.Trim();
+        if (!string.IsNullOrEmpty(name))
+            q = q.Where(r => r.NameRu.Contains(name, StringComparison.OrdinalIgnoreCase)
+                             || r.CatalogKey.Contains(name, StringComparison.OrdinalIgnoreCase));
+        if (CmbProvider.SelectedItem is string p && p != "(все)")
+            q = q.Where(r => r.Provider == p);
+        if (CmbChannel.SelectedItem is string ch && ch != "(все)")
+            q = q.Where(r => r.ChannelShort == ch);
+        if (CmbCategory.SelectedItem is string cat && cat != "(все)")
+            q = q.Where(r => r.Category == cat);
+        if (CmbStatus.SelectedItem is string st && st != "(все)")
+            q = q.Where(r => r.SupportStatus == st);
+
+        _visible.Clear();
+        foreach (var r in q) _visible.Add(r);
         UpdateSelected();
-        TxtStatus.Text = $"Каталог LDA: {_rows.Count} событий (v{LdaPaths.GetVersion()})";
     }
 
     private void UpdateSelected()
     {
-        TxtSelected.Text = $"Выбрано: {_rows.Count(r => r.Selected)}";
+        var n = _all.Count(r => r.Selected);
+        TxtSelected.Text = $"Выбрано: {n}";
+        HeroSelected.Text = n.ToString();
     }
 
-    private void BtnSelectSupported_Click(object sender, RoutedEventArgs e)
+    private void UpdateStats()
     {
-        foreach (var r in _rows)
-            r.Selected = r.SupportStatus == "SUPPORTED";
-        GridCatalog.Items.Refresh();
+        StatTotal.Text = _all.Count.ToString();
+        StatSupported.Text = _all.Count(r => r.SupportStatus == "SUPPORTED").ToString();
+        StatConditional.Text = _all.Count(r => r.SupportStatus == "CONDITIONAL").ToString();
+        StatManual.Text = _all.Count(r => r.SupportStatus == "MANUAL").ToString();
+        StatUnsupported.Text = _all.Count(r => r.SupportStatus == "UNSUPPORTED").ToString();
+        StatLastRun.Text = string.IsNullOrEmpty(_lastReportDir) ? "ещё не запускали" : Path.GetFileName(_lastReportDir);
+    }
+
+    private void ShowPage(string page)
+    {
+        PageHome.Visibility = page == "Home" ? Visibility.Visible : Visibility.Collapsed;
+        PageCatalog.Visibility = page == "Catalog" ? Visibility.Visible : Visibility.Collapsed;
+        PageDetails.Visibility = page == "Details" ? Visibility.Visible : Visibility.Collapsed;
+        PageRun.Visibility = page == "Run" ? Visibility.Visible : Visibility.Collapsed;
+        PageReports.Visibility = page == "Reports" ? Visibility.Visible : Visibility.Collapsed;
+        PageSettings.Visibility = page == "Settings" ? Visibility.Visible : Visibility.Collapsed;
+
+        SetNav(NavHome, page == "Home");
+        SetNav(NavCatalog, page == "Catalog");
+        SetNav(NavDetails, page == "Details");
+        SetNav(NavRun, page == "Run");
+        SetNav(NavReports, page == "Reports");
+        SetNav(NavSettings, page == "Settings");
+    }
+
+    private static void SetNav(Button btn, bool active)
+    {
+        btn.Style = (Style)Application.Current.FindResource(active ? "NavBtnActive" : "NavBtn");
+    }
+
+    private void Nav_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button b && b.Tag is string tag)
+            ShowPage(tag);
+    }
+
+    private void BtnGoCatalog_Click(object sender, RoutedEventArgs e) => ShowPage("Catalog");
+    private void BtnGoRun_Click(object sender, RoutedEventArgs e) => ShowPage("Run");
+    private void BtnGoReports_Click(object sender, RoutedEventArgs e) { RefreshReports(); ShowPage("Reports"); }
+
+    private void BtnSafeDemo_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var r in _all)
+            r.Selected = r.EventId is 4688 or 4720 && r.SupportStatus == "SUPPORTED";
+        ApplyFilter();
+        ShowPage("Catalog");
+        TxtStatus.Text = "Выбраны безопасные демо-события 4688 / 4720";
+    }
+
+    private void Stat_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button b || b.Tag is not string tag) return;
+        CmbStatus.SelectedItem = tag == "all" ? "(все)" : tag;
+        TxtFilterId.Text = "";
+        TxtFilterName.Text = "";
+        ApplyFilter();
+        ShowPage("Catalog");
+    }
+
+    private void BtnFilter_Click(object sender, RoutedEventArgs e) => ApplyFilter();
+    private void BtnRefresh_Click(object sender, RoutedEventArgs e) => LoadCatalog();
+
+    private void BtnSelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var r in _visible) r.Selected = true;
         UpdateSelected();
     }
 
     private void BtnClear_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var r in _rows) r.Selected = false;
-        GridCatalog.Items.Refresh();
+        foreach (var r in _all) r.Selected = false;
         UpdateSelected();
     }
 
-    private async void BtnRun_Click(object sender, RoutedEventArgs e)
+    private void BtnSelectSupported_Click(object sender, RoutedEventArgs e)
     {
-        var selected = _rows.Where(r => r.Selected).Select(r => r.ToEvent()).ToList();
-        if (selected.Count == 0)
+        foreach (var r in _all)
+            r.Selected = r.SupportStatus == "SUPPORTED";
+        ApplyFilter();
+    }
+
+    private void GridCatalog_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (GridCatalog.SelectedItem is CatalogRow row)
+            ShowDetails(row);
+    }
+
+    private void GridCatalog_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (GridCatalog.SelectedItem is CatalogRow row)
         {
-            MessageBox.Show("Выберите события.", "LDA");
+            ShowDetails(row);
+            ShowPage("Details");
+        }
+    }
+
+    private void ShowDetails(CatalogRow row)
+    {
+        _details = row;
+        var e = row.Source;
+        DetTitle.Text = $"{e.EventId} — {row.NameRu}";
+        DetBody.Text = string.Join("\n",
+            $"Ключ: {e.CatalogKey}",
+            $"Provider: {e.Provider}",
+            $"Channel: {e.Channel}",
+            $"Категория: {e.Category}",
+            $"Статус: {e.SupportStatusRu} ({e.SupportStatus})",
+            $"Откат: {e.Rollback}",
+            $"Метод: {e.GenerationMethod}",
+            $"Audit: {string.Join(", ", e.AuditPolicy)}",
+            "",
+            "Ограничения:",
+            string.IsNullOrWhiteSpace(e.Limitations) ? "—" : e.Limitations,
+            "",
+            "План действий:",
+            string.IsNullOrWhiteSpace(e.PlannedActions) ? "—" : e.PlannedActions,
+            "",
+            e.RequiresConfirmation ? "⚠ Требуется явное подтверждение" : "");
+    }
+
+    private void BtnDetailsSelect_Click(object sender, RoutedEventArgs e)
+    {
+        if (_details == null) return;
+        _details.Selected = true;
+        UpdateSelected();
+        ShowPage("Catalog");
+    }
+
+    private async void BtnRun_Click(object sender, RoutedEventArgs e)
+        => await RunEventsAsync(_all.Where(r => r.Selected).Select(r => r.ToEvent()).ToList());
+
+    private async void BtnRunFiltered_Click(object sender, RoutedEventArgs e)
+        => await RunEventsAsync(_visible.Select(r => r.ToEvent()).ToList());
+
+    private async Task RunEventsAsync(List<CatalogEvent> events)
+    {
+        if (events.Count == 0)
+        {
+            MessageBox.Show("Выберите события в каталоге.", "LDA");
             return;
         }
 
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
         BtnRun.IsEnabled = false;
+        BtnCancel.IsEnabled = true;
         Progress.Value = 0;
-        TxtStatus.Text = "Запуск...";
+        _results.Clear();
+        ShowPage("Run");
+        TxtRunLive.Text = "Выполняется…";
+        TxtStatus.Text = $"Запуск {events.Count} событий…";
+
         try
         {
             var settings = _catalog.GetSettings();
@@ -75,19 +268,39 @@ public partial class MainWindow : Window
             var done = 0;
             var progress = new Progress<ExecutionResult>(r =>
             {
-                done++;
-                Progress.Value = 100.0 * done / selected.Count;
-                TxtStatus.Text = $"{r.CatalogKey}: {r.GenerationStatus}";
+                Dispatcher.Invoke(() =>
+                {
+                    done++;
+                    Progress.Value = 100.0 * done / events.Count;
+                    TxtRunLive.Text = $"{r.CatalogKey}: {StatusRu(r.GenerationStatus)}";
+                    _results.Insert(0, ResultRow.From(r));
+                });
             });
-            var batch = await orch.RunAsync(selected, ChkConfirm.IsChecked == true, ChkDomain.IsChecked == true, progress);
-            TxtStatus.Text = $"Готово: Generated={batch.Generated} Failed={batch.Failed} Skipped={batch.Skipped} → {batch.ReportDirectory}";
+
+            var batch = await orch.RunAsync(
+                events,
+                ChkConfirm.IsChecked == true,
+                ChkDomain.IsChecked == true,
+                progress,
+                _cts.Token);
+
+            _lastReportDir = batch.ReportDirectory;
+            UpdateStats();
+            TxtRunLive.Text = $"Готово · OK {batch.Generated} · Fail {batch.Failed} · Skip {batch.Skipped}";
+            TxtStatus.Text = $"Отчёт: {batch.ReportDirectory}";
             MessageBox.Show(
-                $"Generated={batch.Generated}\nFailed={batch.Failed}\nSkipped={batch.Skipped}\nReport:\n{batch.ReportDirectory}",
-                "LDA");
+                $"Generated={batch.Generated}\nFailed={batch.Failed}\nSkipped={batch.Skipped}\nRollbackFailed={batch.RollbackFailed}\n\n{batch.ReportDirectory}",
+                "LDA — результат");
+        }
+        catch (OperationCanceledException)
+        {
+            TxtRunLive.Text = "Отменено";
+            TxtStatus.Text = "Запуск отменён пользователем";
         }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "LDA", MessageBoxButton.OK, MessageBoxImage.Error);
+            TxtStatus.Text = "Ошибка: " + ex.Message;
         }
         finally
         {
@@ -96,17 +309,24 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BtnCancel_Click(object sender, RoutedEventArgs e)
+    {
+        _cts?.Cancel();
+        TxtStatus.Text = "Отмена запрошена — текущие задачи завершат откат…";
+    }
+
     private void BtnExport_Click(object sender, RoutedEventArgs e)
     {
-        var selected = _rows.Where(r => r.Selected).Select(r => r.ToEvent()).ToList();
+        var selected = _all.Where(r => r.Selected).Select(r => r.ToEvent()).ToList();
         if (selected.Count == 0)
         {
-            MessageBox.Show("Выберите события.", "LDA");
+            MessageBox.Show("Выберите события в каталоге.", "LDA");
             return;
         }
 
         var dlg = new SaveFileDialog
         {
+            Title = "Экспорт задачи LDA",
             Filter = "PowerShell (*.ps1)|*.ps1",
             FileName = $"LDA-Task-{DateTime.Now:yyyyMMdd-HHmmss}.ps1"
         };
@@ -115,20 +335,92 @@ public partial class MainWindow : Window
         try
         {
             var payload = AppContext.BaseDirectory;
-            // Prefer published CLI payload if present beside app
             var cliPublish = Path.Combine(LdaPaths.Root, "publish", "cli");
-            if (Directory.Exists(cliPublish)) payload = cliPublish;
+            if (Directory.Exists(cliPublish) && File.Exists(Path.Combine(cliPublish, "lda.exe")))
+                payload = cliPublish;
 
             var packager = new TaskPackager();
             var result = packager.Export(selected, dlg.FileName, payload, includeParallel: ChkParallel.IsChecked == true);
             TxtStatus.Text = $"Экспорт: {result.OutputPath}";
-            MessageBox.Show($"Файл: {result.OutputPath}\nСобытий: {result.EventCount}\nОткат: включён", "LDA — экспорт задачи");
+            MessageBox.Show(
+                $"Файл: {result.OutputPath}\nСобытий: {result.EventCount}\nОткат: включён\n\nКлиенту достаточно этого .ps1.",
+                "LDA — экспорт задачи");
         }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "LDA", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    private void RefreshReports()
+    {
+        ListReports.Items.Clear();
+        var dir = LdaPaths.ReportsDir;
+        if (!Directory.Exists(dir)) return;
+        foreach (var d in Directory.GetDirectories(dir).OrderByDescending(x => x))
+            ListReports.Items.Add(d);
+    }
+
+    private void BtnRefreshReports_Click(object sender, RoutedEventArgs e) => RefreshReports();
+
+    private void BtnOpenReport_Click(object sender, RoutedEventArgs e)
+    {
+        var path = ListReports.SelectedItem as string ?? _lastReportDir;
+        if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+        {
+            MessageBox.Show("Выберите отчёт в списке.", "LDA");
+            return;
+        }
+        Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
+    }
+
+    private void LoadSettingsUi()
+    {
+        var s = _catalog.GetSettings(reload: true);
+        TxtTimeout.Text = s.Verifier.TimeoutSeconds.ToString();
+        TxtPoll.Text = s.Verifier.PollIntervalMs.ToString();
+        TxtDelay.Text = s.Execution.DelayBetweenEventsMs.ToString();
+        TxtMaxParallel.Text = s.Execution.MaxParallel.ToString();
+        TxtPrefix.Text = s.TestObjects.NamePrefix;
+        TxtSettingsInfo.Text = $"Файл: {Path.Combine(LdaPaths.CatalogDir, "settings.json")}";
+    }
+
+    private void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var s = _catalog.GetSettings();
+            if (int.TryParse(TxtTimeout.Text, out var t)) s.Verifier.TimeoutSeconds = t;
+            if (int.TryParse(TxtPoll.Text, out var p)) s.Verifier.PollIntervalMs = p;
+            if (int.TryParse(TxtDelay.Text, out var d)) s.Execution.DelayBetweenEventsMs = d;
+            if (int.TryParse(TxtMaxParallel.Text, out var m)) s.Execution.MaxParallel = Math.Clamp(m, 1, 3);
+            s.TestObjects.NamePrefix = string.IsNullOrWhiteSpace(TxtPrefix.Text) ? "LDA_" : TxtPrefix.Text.Trim();
+            s.DisplayName = "LDA";
+            s.Version = LdaPaths.GetVersion();
+
+            var path = Path.Combine(LdaPaths.CatalogDir, "settings.json");
+            File.WriteAllText(path, JsonSerializer.Serialize(s, new JsonSerializerOptions { WriteIndented = true }));
+            _catalog.GetSettings(reload: true);
+            TxtSettingsInfo.Text = "Сохранено: " + path;
+            TxtStatus.Text = "Настройки сохранены";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "LDA", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private static string StatusRu(GenerationStatus s) => s switch
+    {
+        GenerationStatus.Generated => "Успех",
+        GenerationStatus.Failed => "Ошибка",
+        GenerationStatus.Timeout => "Таймаут",
+        GenerationStatus.Skipped => "Пропущено",
+        GenerationStatus.ManualRequired => "Вручную",
+        GenerationStatus.Verifying => "Проверка",
+        GenerationStatus.Generating => "Генерация",
+        _ => s.ToString()
+    };
 }
 
 public sealed class CatalogRow : INotifyPropertyChanged
@@ -138,7 +430,9 @@ public sealed class CatalogRow : INotifyPropertyChanged
     public string CatalogKey { get; set; } = "";
     public int EventId { get; set; }
     public string NameRu { get; set; } = "";
+    public string Provider { get; set; } = "";
     public string ChannelShort { get; set; } = "";
+    public string Category { get; set; } = "";
     public string SupportStatus { get; set; } = "";
     public string SupportStatusRu { get; set; } = "";
     public string Rollback { get; set; } = "";
@@ -149,7 +443,9 @@ public sealed class CatalogRow : INotifyPropertyChanged
         CatalogKey = e.CatalogKey,
         EventId = e.EventId,
         NameRu = string.IsNullOrWhiteSpace(e.NameRu) ? e.Name : e.NameRu,
+        Provider = e.Provider,
         ChannelShort = e.ChannelShort,
+        Category = e.Category,
         SupportStatus = e.SupportStatus,
         SupportStatusRu = e.SupportStatusRu,
         Rollback = e.Rollback,
@@ -161,4 +457,32 @@ public sealed class CatalogRow : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? n = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
+}
+
+public sealed class ResultRow
+{
+    public string CatalogKey { get; set; } = "";
+    public int EventId { get; set; }
+    public string StatusRu { get; set; } = "";
+    public string RollbackStatus { get; set; } = "";
+    public string EventRecordId { get; set; } = "";
+    public string Message { get; set; } = "";
+
+    public static ResultRow From(ExecutionResult r) => new()
+    {
+        CatalogKey = r.CatalogKey,
+        EventId = r.EventId,
+        StatusRu = r.GenerationStatus switch
+        {
+            GenerationStatus.Generated => "Успех",
+            GenerationStatus.Failed => "Ошибка",
+            GenerationStatus.Timeout => "Таймаут",
+            GenerationStatus.Skipped => "Пропущено",
+            GenerationStatus.ManualRequired => "Вручную",
+            _ => r.GenerationStatus.ToString()
+        },
+        RollbackStatus = r.RollbackStatus,
+        EventRecordId = r.EventRecordId?.ToString() ?? "",
+        Message = r.Message ?? r.Error ?? ""
+    };
 }
