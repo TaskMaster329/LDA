@@ -5,7 +5,8 @@
 Практический инструмент для SOC/SIEM: выбор Windows Event ID, генерация реальных системных действий, проверка появления записи в Event Log и безопасный откат временных изменений.
 
 > Краткая инструкция: **[USAGE.md](USAGE.md)**  
-> Релизы: архивы `LDA-x.y.z.zip` на GitHub Releases (не весь репозиторий клиенту).
+> Репозиторий: https://github.com/TaskMaster329/LDA  
+> Релизы (архивы `LDA-x.y.z.zip`): https://github.com/TaskMaster329/LDA/releases
 
 ## Назначение
 
