@@ -1,0 +1,2049 @@
+﻿{
+    "schemaVersion":  "1.0",
+    "updated":  "2026-12-04T15:09:13",
+    "source":  "Local Get-WinEvent provider metadata + Microsoft auditing docs + classic channel samples",
+    "count":  73,
+    "events":  [
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4609",
+                       "eventId":  4609,
+                       "name":  "Windows is shutting down",
+                       "nameRu":  "Windows завершает работу",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Power",
+                       "description":  "Windows is shutting down",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Security State Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Security State Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "IRREVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Требуется реальное завершение работы системы.",
+                       "plannedActions":  "Запрос подтверждения перезагрузки; сохранение Execution ID; проверка после загрузки.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4826",
+                       "eventId":  4826,
+                       "name":  "Boot Configuration Data loaded",
+                       "nameRu":  "Загружены данные конфигурации загрузки",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Policy",
+                       "description":  "Boot Configuration Data loaded",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Policy Change Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Policy Change Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Событие возникает при загрузке BCD (обычно при старте ОС).",
+                       "plannedActions":  "Проверка после перезагрузки при включённой подкатегории Other Policy Change Events.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Policy"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Kernel-General:12",
+                       "eventId":  12,
+                       "name":  "Operating system start time",
+                       "nameRu":  "Системное время запуска ОС",
+                       "provider":  "Microsoft-Windows-Kernel-General",
+                       "channel":  "System",
+                       "category":  "System",
+                       "description":  "Operating system start time",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Генерируется только при фактическом запуске ОС.",
+                       "plannedActions":  "Сохранение контекста до перезагрузки и проверка после старта.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Kernel-General:13",
+                       "eventId":  13,
+                       "name":  "Operating system shutdown time",
+                       "nameRu":  "Системное время завершения работы ОС",
+                       "provider":  "Microsoft-Windows-Kernel-General",
+                       "channel":  "System",
+                       "category":  "Power",
+                       "description":  "Operating system shutdown time",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Генерируется при штатном завершении работы ОС.",
+                       "plannedActions":  "Контролируемая перезагрузка с подтверждением пользователя.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Kernel-Power:41",
+                       "eventId":  41,
+                       "name":  "Kernel-Power unexpected shutdown / sleep failure",
+                       "nameRu":  "Сбой перехода в сон / неожиданное отключение",
+                       "provider":  "Microsoft-Windows-Kernel-Power",
+                       "channel":  "System",
+                       "category":  "Power",
+                       "description":  "Kernel-Power unexpected shutdown / sleep failure",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "UNSUPPORTED",
+                       "rollback":  "IRREVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Безопасная генерация невозможна: требует реального сбоя питания или зависания.",
+                       "plannedActions":  "Не выполняется. Статус UNSUPPORTED.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "User32:1074",
+                       "eventId":  1074,
+                       "name":  "System shutdown/restart initiated",
+                       "nameRu":  "Инициирована перезагрузка или завершение работы",
+                       "provider":  "User32",
+                       "channel":  "System",
+                       "category":  "Power",
+                       "description":  "System shutdown/restart initiated",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "IRREVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Требует реального инициирования shutdown/restart.",
+                       "plannedActions":  "shutdown.exe с подтверждением; сохранение состояния; проверка после загрузки.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "EventLog:6005",
+                       "eventId":  6005,
+                       "name":  "The Event log service was started",
+                       "nameRu":  "Запущена служба журнала событий",
+                       "provider":  "EventLog",
+                       "channel":  "System",
+                       "category":  "System",
+                       "description":  "The Event log service was started",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Появляется при старте службы Event Log (обычно при загрузке ОС).",
+                       "plannedActions":  "Проверка после перезагрузки.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "EventLog:6006",
+                       "eventId":  6006,
+                       "name":  "The Event log service was stopped",
+                       "nameRu":  "Служба журнала событий остановлена",
+                       "provider":  "EventLog",
+                       "channel":  "System",
+                       "category":  "System",
+                       "description":  "The Event log service was stopped",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Появляется при остановке службы Event Log (штатное завершение работы).",
+                       "plannedActions":  "Контролируемая перезагрузка с подтверждением.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "EventLog:6008",
+                       "eventId":  6008,
+                       "name":  "Previous system shutdown was unexpected",
+                       "nameRu":  "Предыдущее завершение работы было неожиданным",
+                       "provider":  "EventLog",
+                       "channel":  "System",
+                       "category":  "Power",
+                       "description":  "Previous system shutdown was unexpected",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "UNSUPPORTED",
+                       "rollback":  "IRREVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Требует аварийного завершения; принудительное отключение питания запрещено.",
+                       "plannedActions":  "Не выполняется.",
+                       "requiresConfirmation":  true,
+                       "generator":  "SystemPower"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4688",
+                       "eventId":  4688,
+                       "name":  "A new process has been created",
+                       "nameRu":  "Создан новый процесс",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Process",
+                       "description":  "A new process has been created",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Process Creation"
+                                        ],
+                       "auditPolicy":  [
+                                           "Process Creation"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Запуск временного процесса cmd.exe с маркером Execution ID.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ProcessTracking"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4689",
+                       "eventId":  4689,
+                       "name":  "A process has exited",
+                       "nameRu":  "Процесс завершён",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Process",
+                       "description":  "A process has exited",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Process Termination"
+                                        ],
+                       "auditPolicy":  [
+                                           "Process Termination"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Запуск и ожидание завершения короткого процесса.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ProcessTracking"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Sysmon:1",
+                       "eventId":  1,
+                       "name":  "Process Create (Sysmon)",
+                       "nameRu":  "Создание процесса (Sysmon)",
+                       "provider":  "Microsoft-Windows-Sysmon",
+                       "channel":  "Microsoft-Windows-Sysmon/Operational",
+                       "category":  "Sysmon",
+                       "description":  "Process Create (Sysmon)",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: Sysmon"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "Sysmon",
+                       "limitations":  "Требуется установленный и работающий Sysmon.",
+                       "plannedActions":  "Запуск безопасного тестового процесса при наличии Sysmon.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Sysmon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:6416",
+                       "eventId":  6416,
+                       "name":  "A new external device was recognized",
+                       "nameRu":  "Обнаружено новое внешнее устройство",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Device",
+                       "description":  "A new external device was recognized",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Plug and Play Events, Removable Storage"
+                                        ],
+                       "auditPolicy":  [
+                                           "Plug and Play Events",
+                                           "Removable Storage"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Требуется физическое подключение устройства.",
+                       "plannedActions":  "Инструкция пользователю по подключению тестового устройства.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Device"
+                   },
+                   {
+                       "catalogKey":  "MsiInstaller:1033",
+                       "eventId":  1033,
+                       "name":  "Windows Installer installed the product",
+                       "nameRu":  "Windows Installer установил продукт",
+                       "provider":  "MsiInstaller",
+                       "channel":  "Application",
+                       "category":  "Installer",
+                       "description":  "Windows Installer installed the product",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: MsiInstaller"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  "MsiInstaller",
+                       "limitations":  "Требуется тестовый MSI в Assets\\\\LdaTest.msi.",
+                       "plannedActions":  "msiexec /i тестового пакета с последующим удалением.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Installer"
+                   },
+                   {
+                       "catalogKey":  "MsiInstaller:1034",
+                       "eventId":  1034,
+                       "name":  "Windows Installer removed the product",
+                       "nameRu":  "Windows Installer удалил продукт",
+                       "provider":  "MsiInstaller",
+                       "channel":  "Application",
+                       "category":  "Installer",
+                       "description":  "Windows Installer removed the product",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: MsiInstaller"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "MsiInstaller",
+                       "limitations":  "Требуется установленный тестовый пакет Lda.",
+                       "plannedActions":  "msiexec /x тестового пакета после проверки идентификатора.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Installer"
+                   },
+                   {
+                       "catalogKey":  "MsiInstaller:11707",
+                       "eventId":  11707,
+                       "name":  "Installation completed successfully",
+                       "nameRu":  "Установка успешно завершена",
+                       "provider":  "MsiInstaller",
+                       "channel":  "Application",
+                       "category":  "Installer",
+                       "description":  "Installation completed successfully",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: MsiInstaller"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  "MsiInstaller",
+                       "limitations":  "Сопутствует успешной установке MSI.",
+                       "plannedActions":  "Установка тестового MSI и проверка Event Log.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Installer"
+                   },
+                   {
+                       "catalogKey":  "MsiInstaller:11728",
+                       "eventId":  11728,
+                       "name":  "Configuration completed successfully",
+                       "nameRu":  "Конфигурация успешно завершена",
+                       "provider":  "MsiInstaller",
+                       "channel":  "Application",
+                       "category":  "Installer",
+                       "description":  "Configuration completed successfully",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: MsiInstaller"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "PARTIAL",
+                       "componentDependency":  "MsiInstaller",
+                       "limitations":  "Зависит от типа MSI (repair/configure).",
+                       "plannedActions":  "msiexec repair/configure тестового пакета при наличии.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Installer"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4624",
+                       "eventId":  4624,
+                       "name":  "An account was successfully logged on",
+                       "nameRu":  "Успешный вход в систему",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "An account was successfully logged on",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Logon"
+                                        ],
+                       "auditPolicy":  [
+                                           "Logon"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Вход временной локальной УЗ через Start-Process -Credential.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4625",
+                       "eventId":  4625,
+                       "name":  "An account failed to log on",
+                       "nameRu":  "Ошибка входа в систему",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "An account failed to log on",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Logon"
+                                        ],
+                       "auditPolicy":  [
+                                           "Logon"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Неуспешный вход временной УЗ с неверным паролем.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4634",
+                       "eventId":  4634,
+                       "name":  "An account was logged off",
+                       "nameRu":  "Выход учётной записи из системы",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "An account was logged off",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Logoff"
+                                        ],
+                       "auditPolicy":  [
+                                           "Logoff"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Может появиться с задержкой после завершения процесса входа.",
+                       "plannedActions":  "Вход временной УЗ и завершение сеанса/процесса.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4647",
+                       "eventId":  4647,
+                       "name":  "User initiated logoff",
+                       "nameRu":  "Выход инициирован пользователем",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "User initiated logoff",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Logoff"
+                                        ],
+                       "auditPolicy":  [
+                                           "Logoff"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Типично для интерактивного логоффа; автоматизация ограничена.",
+                       "plannedActions":  "Попытка интерактивного сценария; иначе MANUAL_REQUIRED.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-TerminalServices-LocalSessionManager:21",
+                       "eventId":  21,
+                       "name":  "Remote Desktop Services: Session logon succeeded",
+                       "nameRu":  "RDS: успешный вход в сеанс",
+                       "provider":  "Microsoft-Windows-TerminalServices-LocalSessionManager",
+                       "channel":  "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+                       "category":  "TerminalServices",
+                       "description":  "Remote Desktop Services: Session logon succeeded",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: RDP"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "RDP",
+                       "limitations":  "Требуется реальный RDP-сеанс.",
+                       "plannedActions":  "Предупреждение и инструкция; без имитации.",
+                       "requiresConfirmation":  true,
+                       "generator":  "TerminalServices"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-TerminalServices-LocalSessionManager:25",
+                       "eventId":  25,
+                       "name":  "Remote Desktop Services: Session reconnection succeeded",
+                       "nameRu":  "RDS: успешное переподключение сеанса",
+                       "provider":  "Microsoft-Windows-TerminalServices-LocalSessionManager",
+                       "channel":  "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+                       "category":  "TerminalServices",
+                       "description":  "Remote Desktop Services: Session reconnection succeeded",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: RDP"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "RDP",
+                       "limitations":  "Требуется ручное переподключение RDP.",
+                       "plannedActions":  "Инструкция пользователю.",
+                       "requiresConfirmation":  true,
+                       "generator":  "TerminalServices"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4771",
+                       "eventId":  4771,
+                       "name":  "Kerberos pre-authentication failed",
+                       "nameRu":  "Сбой предварительной проверки подлинности Kerberos",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "Kerberos pre-authentication failed",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Kerberos Authentication Service",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Kerberos Authentication Service"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Требуется домен и реальный Kerberos-обмен.",
+                       "plannedActions":  "Domain Mode: неуспешный Kerberos logon тестовой УЗ.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4776",
+                       "eventId":  4776,
+                       "name":  "The computer attempted to validate credentials",
+                       "nameRu":  "Попытка проверки учётных данных",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "The computer attempted to validate credentials",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Credential Validation"
+                                        ],
+                       "auditPolicy":  [
+                                           "Credential Validation"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "NTLM-проверка через вход временной локальной УЗ.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4778",
+                       "eventId":  4778,
+                       "name":  "A session was reconnected to a Window Station",
+                       "nameRu":  "Сеанс повторно подключён к Window Station",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "A session was reconnected to a Window Station",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Logon/Logoff Events",
+                                            "Component: RDP"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Logon/Logoff Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "RDP",
+                       "limitations":  "Обычно RDP reconnect.",
+                       "plannedActions":  "Ручное переподключение.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4779",
+                       "eventId":  4779,
+                       "name":  "A session was disconnected from a Window Station",
+                       "nameRu":  "Сеанс отключён от Window Station",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Logon",
+                       "description":  "A session was disconnected from a Window Station",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Logon/Logoff Events",
+                                            "Component: RDP"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Logon/Logoff Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "RDP",
+                       "limitations":  "Обычно RDP disconnect.",
+                       "plannedActions":  "Ручное отключение сеанса.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4672",
+                       "eventId":  4672,
+                       "name":  "Special privileges assigned to new logon",
+                       "nameRu":  "Новому входу назначены особые привилегии",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Privilege",
+                       "description":  "Special privileges assigned to new logon",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Special Logon"
+                                        ],
+                       "auditPolicy":  [
+                                           "Special Logon"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Кратковременное членство временной УЗ в Administrators + вход.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Logon"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4673",
+                       "eventId":  4673,
+                       "name":  "A privileged service was called",
+                       "nameRu":  "Вызвана привилегированная служба",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Privilege",
+                       "description":  "A privileged service was called",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Sensitive Privilege Use"
+                                        ],
+                       "auditPolicy":  [
+                                           "Sensitive Privilege Use"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Зависит от конкретных привилегированных вызовов.",
+                       "plannedActions":  "Контролируемый вызов привилегированной операции при включённом аудите.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Device"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4720",
+                       "eventId":  4720,
+                       "name":  "A user account was created",
+                       "nameRu":  "Создана учётная запись пользователя",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A user account was created",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Создание временной локальной УЗ Lda_* и удаление при откате.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4722",
+                       "eventId":  4722,
+                       "name":  "A user account was enabled",
+                       "nameRu":  "Учётная запись включена",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A user account was enabled",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Создание отключённой УЗ, включение, откат/удаление.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4726",
+                       "eventId":  4726,
+                       "name":  "A user account was deleted",
+                       "nameRu":  "Учётная запись удалена",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A user account was deleted",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Откат удаления невозможен; используется только временная УЗ.",
+                       "plannedActions":  "Создание и удаление только временной УЗ Lda_*.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4738",
+                       "eventId":  4738,
+                       "name":  "A user account was changed",
+                       "nameRu":  "Учётная запись изменена",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A user account was changed",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Изменение атрибутов временной УЗ с восстановлением.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4725",
+                       "eventId":  4725,
+                       "name":  "A user account was disabled",
+                       "nameRu":  "Учётная запись отключена",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A user account was disabled",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Отключение временной УЗ и восстановление/удаление.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4740",
+                       "eventId":  4740,
+                       "name":  "A user account was locked out",
+                       "nameRu":  "Учётная запись заблокирована",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A user account was locked out",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Account Lockout, User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "Account Lockout",
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Требует порог блокировки; политика временно настраивается со снимком.",
+                       "plannedActions":  "Snapshot lockout policy → неуспешные входы temp UZ → unlock → restore policy.",
+                       "requiresConfirmation":  true,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4723",
+                       "eventId":  4723,
+                       "name":  "An attempt was made to change an account password",
+                       "nameRu":  "Попытка смены пароля учётной записи",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "An attempt was made to change an account password",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Пароли не логируются.",
+                       "plannedActions":  "Смена пароля временной УЗ через SecureString.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4724",
+                       "eventId":  4724,
+                       "name":  "An attempt was made to reset an account password",
+                       "nameRu":  "Попытка сброса пароля учётной записи",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "An attempt was made to reset an account password",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: User Account Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "User Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Сброс пароля временной УЗ администратором.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4741",
+                       "eventId":  4741,
+                       "name":  "A computer account was created",
+                       "nameRu":  "Создана учётная запись компьютера",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A computer account was created",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Computer Account Management",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Computer Account Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Только Domain Mode, тестовый OU.",
+                       "plannedActions":  "Создание/удаление тестовой computer account в выделенном OU.",
+                       "requiresConfirmation":  true,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4728",
+                       "eventId":  4728,
+                       "name":  "A member was added to a security-enabled global group",
+                       "nameRu":  "Участник добавлен в глобальную группу",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A member was added to a security-enabled global group",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Security Group Management",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Security Group Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Глобальные группы — доменные объекты.",
+                       "plannedActions":  "Domain Mode: temp user → temp global group.",
+                       "requiresConfirmation":  true,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4732",
+                       "eventId":  4732,
+                       "name":  "A member was added to a security-enabled local group",
+                       "nameRu":  "Участник добавлен в локальную группу",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A member was added to a security-enabled local group",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Security Group Management"
+                                        ],
+                       "auditPolicy":  [
+                                           "Security Group Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Создание temp local group + user, добавление члена, откат.",
+                       "requiresConfirmation":  false,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4756",
+                       "eventId":  4756,
+                       "name":  "A member was added to a security-enabled universal group",
+                       "nameRu":  "Участник добавлен в универсальную группу",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "AccountManagement",
+                       "description":  "A member was added to a security-enabled universal group",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Security Group Management",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Security Group Management"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Только Domain Mode.",
+                       "plannedActions":  "Temp universal group в тестовом OU.",
+                       "requiresConfirmation":  true,
+                       "generator":  "AccountManagement"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4656",
+                       "eventId":  4656,
+                       "name":  "A handle to an object was requested",
+                       "nameRu":  "Запрошен дескриптор объекта",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "ObjectAccess",
+                       "description":  "A handle to an object was requested",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Handle Manipulation, File System"
+                                        ],
+                       "auditPolicy":  [
+                                           "Handle Manipulation",
+                                           "File System"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Требуется SACL на временном файле.",
+                       "plannedActions":  "Создание temp файла, audit ACE, доступ, удаление.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Device"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4674",
+                       "eventId":  4674,
+                       "name":  "An operation was attempted on a privileged object",
+                       "nameRu":  "Операция над привилегированным объектом",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Privilege",
+                       "description":  "An operation was attempted on a privileged object",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Sensitive Privilege Use"
+                                        ],
+                       "auditPolicy":  [
+                                           "Sensitive Privilege Use"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "PARTIAL",
+                       "componentDependency":  null,
+                       "limitations":  "Зависит от типа привилегированного объекта.",
+                       "plannedActions":  "Контролируемая операция при включённом аудите.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Device"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4698",
+                       "eventId":  4698,
+                       "name":  "A scheduled task was created",
+                       "nameRu":  "Создано запланированное задание",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "TaskScheduler",
+                       "description":  "A scheduled task was created",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Object Access Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Object Access Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Register-ScheduledTask Lda_Task_* и удаление.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ScheduledTasks"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4699",
+                       "eventId":  4699,
+                       "name":  "A scheduled task was deleted",
+                       "nameRu":  "Удалено запланированное задание",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "TaskScheduler",
+                       "description":  "A scheduled task was deleted",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Object Access Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Object Access Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Удаляется только задание Lda_*.",
+                       "plannedActions":  "Создание и удаление временного задания.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ScheduledTasks"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4700",
+                       "eventId":  4700,
+                       "name":  "A scheduled task was enabled",
+                       "nameRu":  "Запланированное задание включено",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "TaskScheduler",
+                       "description":  "A scheduled task was enabled",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Object Access Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Object Access Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Включение временного задания.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ScheduledTasks"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4701",
+                       "eventId":  4701,
+                       "name":  "A scheduled task was disabled",
+                       "nameRu":  "Запланированное задание отключено",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "TaskScheduler",
+                       "description":  "A scheduled task was disabled",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Object Access Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Object Access Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Отключение временного задания.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ScheduledTasks"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4702",
+                       "eventId":  4702,
+                       "name":  "A scheduled task was updated",
+                       "nameRu":  "Запланированное задание обновлено",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "TaskScheduler",
+                       "description":  "A scheduled task was updated",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Object Access Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Object Access Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Изменение описания/действия временного задания.",
+                       "requiresConfirmation":  false,
+                       "generator":  "ScheduledTasks"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7045",
+                       "eventId":  7045,
+                       "name":  "A service was installed in the system",
+                       "nameRu":  "В системе установлена служба",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "A service was installed in the system",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "sc.exe create LdaSvc_* demand-start; удаление при откате.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4697",
+                       "eventId":  4697,
+                       "name":  "A service was installed in the system (Security)",
+                       "nameRu":  "Установлена служба (Security audit)",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Service",
+                       "description":  "A service was installed in the system (Security)",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Security System Extension"
+                                        ],
+                       "auditPolicy":  [
+                                           "Security System Extension"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Создание временной службы при включённом аудите Security System Extension.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7000",
+                       "eventId":  7000,
+                       "name":  "The service failed to start",
+                       "nameRu":  "Сбой запуска службы",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "The service failed to start",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Используется только временная служба с некорректным binPath.",
+                       "plannedActions":  "Создание temp service с invalid binPath и попытка Start.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7001",
+                       "eventId":  7001,
+                       "name":  "A service depends on another that failed",
+                       "nameRu":  "Зависимость службы не выполнена",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "A service depends on another that failed",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Требует настроенную зависимость временных служб.",
+                       "plannedActions":  "Две temp-службы с зависимостью; старт зависимой.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7009",
+                       "eventId":  7009,
+                       "name":  "Timed out waiting for a service connection",
+                       "nameRu":  "Таймаут ожидания подключения службы",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "Timed out waiting for a service connection",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Сложно безопасно воспроизвести без зависания.",
+                       "plannedActions":  "Документировано как MANUAL.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7011",
+                       "eventId":  7011,
+                       "name":  "A timeout (30000 ms) was reached while waiting for a transaction response",
+                       "nameRu":  "Таймаут ответа службы на транзакцию",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "A timeout (30000 ms) was reached while waiting for a transaction response",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Требует зависшую службу.",
+                       "plannedActions":  "MANUAL.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7023",
+                       "eventId":  7023,
+                       "name":  "The service terminated with an error",
+                       "nameRu":  "Служба завершена из-за ошибки",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "The service terminated with an error",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Временная служба, завершающаяся с ошибкой.",
+                       "plannedActions":  "Temp service с binPath, возвращающим ошибку.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7031",
+                       "eventId":  7031,
+                       "name":  "The service terminated unexpectedly",
+                       "nameRu":  "Служба неожиданно завершилась",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "The service terminated unexpectedly",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Небезопасная имитация crash существующих служб запрещена.",
+                       "plannedActions":  "MANUAL / UNSUPPORTED для системных служб.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7034",
+                       "eventId":  7034,
+                       "name":  "The service terminated unexpectedly (crash)",
+                       "nameRu":  "Служба аварийно завершилась",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "The service terminated unexpectedly (crash)",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Не убиваем системные процессы.",
+                       "plannedActions":  "MANUAL.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Service Control Manager:7036",
+                       "eventId":  7036,
+                       "name":  "The service entered the running/stopped state",
+                       "nameRu":  "Служба перешла в состояние running/stopped",
+                       "provider":  "Service Control Manager",
+                       "channel":  "System",
+                       "category":  "Service",
+                       "description":  "The service entered the running/stopped state",
+                       "requirements":  [
+                                            "Administrator"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Для надёжного старта может использоваться существующая безопасная пользовательская техника; предпочтительно temp service на powershell -Command exit.",
+                       "plannedActions":  "Start/Stop временной службы LdaSvc_*.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Services"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:5447",
+                       "eventId":  5447,
+                       "name":  "A Windows Filtering Platform filter has been changed",
+                       "nameRu":  "Изменён фильтр WFP",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "A Windows Filtering Platform filter has been changed",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Policy Change Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Policy Change Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Часто возникает при изменении правил Firewall/GPO.",
+                       "plannedActions":  "Добавление temp firewall rule и проверка 5447.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4946",
+                       "eventId":  4946,
+                       "name":  "A Windows Firewall rule was added",
+                       "nameRu":  "Добавлено правило брандмауэра",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "A Windows Firewall rule was added",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change, Other Object Access Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change",
+                                           "Other Object Access Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "New-NetFirewallRule Lda_FW_* и удаление.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4947",
+                       "eventId":  4947,
+                       "name":  "A Windows Firewall rule was modified",
+                       "nameRu":  "Изменено правило брандмауэра",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "A Windows Firewall rule was modified",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Изменение временного правила.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4948",
+                       "eventId":  4948,
+                       "name":  "A Windows Firewall rule was deleted",
+                       "nameRu":  "Удалено правило брандмауэра",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "A Windows Firewall rule was deleted",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Удаляется только Lda_FW_*.",
+                       "plannedActions":  "Создание и удаление временного правила.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4949",
+                       "eventId":  4949,
+                       "name":  "Windows Firewall settings were restored to defaults",
+                       "nameRu":  "Параметры брандмауэра сброшены к умолчаниям",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "Windows Firewall settings were restored to defaults",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "UNSUPPORTED",
+                       "rollback":  "IRREVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Сброс всех правил Firewall запрещён политикой безопасности Lda.",
+                       "plannedActions":  "Не выполняется.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4950",
+                       "eventId":  4950,
+                       "name":  "A Windows Firewall setting was changed",
+                       "nameRu":  "Изменён параметр брандмауэра",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "A Windows Firewall setting was changed",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Минимальное изменение профиля со снимком/восстановлением.",
+                       "plannedActions":  "Snapshot → изменение настройки профиля → restore.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4954",
+                       "eventId":  4954,
+                       "name":  "Group Policy settings for Windows Firewall were applied",
+                       "nameRu":  "Применены параметры GPO брандмауэра",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "Group Policy settings for Windows Firewall were applied",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Требует применения GPO Firewall.",
+                       "plannedActions":  "gpupdate; проверка события.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4956",
+                       "eventId":  4956,
+                       "name":  "Windows Firewall changed the active profile",
+                       "nameRu":  "Изменён активный профиль брандмауэра",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "Windows Firewall changed the active profile",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "PARTIAL",
+                       "componentDependency":  null,
+                       "limitations":  "Смена профиля зависит от типа сети адаптера.",
+                       "plannedActions":  "Документированная попытка без разрушительных действий.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4957",
+                       "eventId":  4957,
+                       "name":  "Windows Firewall did not apply the following rule",
+                       "nameRu":  "Брандмауэр не применил правило",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "Windows Firewall did not apply the following rule",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "Нужно правило, резолвящееся в пустой набор.",
+                       "plannedActions":  "Создание temp rule с несуществующим приложением/условием.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4958",
+                       "eventId":  4958,
+                       "name":  "Windows Firewall did not apply rule (items not configured)",
+                       "nameRu":  "Правило не применено: элементы не настроены",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Firewall",
+                       "description":  "Windows Firewall did not apply rule (items not configured)",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Filtering Platform Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Filtering Platform Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Temp rule с ссылкой на отсутствующий интерфейс/item.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Firewall"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4819",
+                       "eventId":  4819,
+                       "name":  "Central Access Policies on the machine have been changed",
+                       "nameRu":  "Изменены централизованные политики доступа",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Policy",
+                       "description":  "Central Access Policies on the machine have been changed",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Policy Change Events",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Policy Change Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "PARTIAL",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Требует Dynamic Access Control / CAP в домене.",
+                       "plannedActions":  "Domain Mode при наличии CAP.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Policy"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:4719",
+                       "eventId":  4719,
+                       "name":  "System audit policy was changed",
+                       "nameRu":  "Изменена системная политика аудита",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Policy",
+                       "description":  "System audit policy was changed",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Audit Policy Change"
+                                        ],
+                       "auditPolicy":  [
+                                           "Audit Policy Change"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
+                       "componentDependency":  null,
+                       "limitations":  "",
+                       "plannedActions":  "Временное изменение подкатегории auditpol со снимком и восстановлением.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Policy"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:6144",
+                       "eventId":  6144,
+                       "name":  "Security policy in the GPOs has been applied successfully",
+                       "nameRu":  "Политика безопасности GPO применена успешно",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Policy",
+                       "description":  "Security policy in the GPOs has been applied successfully",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Policy Change Events"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Policy Change Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  null,
+                       "limitations":  "Может требовать домен/GPO.",
+                       "plannedActions":  "gpupdate /force и проверка.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Policy"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Security-Auditing:6145",
+                       "eventId":  6145,
+                       "name":  "Errors while processing security policy in GPOs",
+                       "nameRu":  "Ошибки при обработке политики безопасности GPO",
+                       "provider":  "Microsoft-Windows-Security-Auditing",
+                       "channel":  "Security",
+                       "category":  "Policy",
+                       "description":  "Errors while processing security policy in GPOs",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Audit: Other Policy Change Events",
+                                            "Component: ADDS"
+                                        ],
+                       "auditPolicy":  [
+                                           "Other Policy Change Events"
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "MANUAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "ADDS",
+                       "limitations":  "Намеренная поломка GPO запрещена.",
+                       "plannedActions":  "MANUAL.",
+                       "requiresConfirmation":  true,
+                       "generator":  "Policy"
+                   },
+                   {
+                       "catalogKey":  "Microsoft-Windows-Sysmon:22",
+                       "eventId":  22,
+                       "name":  "DNS query (Sysmon)",
+                       "nameRu":  "DNS-запрос (Sysmon)",
+                       "provider":  "Microsoft-Windows-Sysmon",
+                       "channel":  "Microsoft-Windows-Sysmon/Operational",
+                       "category":  "Sysmon",
+                       "description":  "DNS query (Sysmon)",
+                       "requirements":  [
+                                            "Administrator",
+                                            "Component: Sysmon"
+                                        ],
+                       "auditPolicy":  [
+
+                                       ],
+                       "privileges":  [
+                                          "Administrator"
+                                      ],
+                       "generationMethod":  "Native",
+                       "supportStatus":  "CONDITIONAL",
+                       "rollback":  "NOT_REQUIRED",
+                       "componentDependency":  "Sysmon",
+                       "limitations":  "Требуется Sysmon с логированием DNS (Event 22).",
+                       "plannedActions":  "Resolve-DnsName контролируемого имени.",
+                       "requiresConfirmation":  false,
+                       "generator":  "Sysmon"
+                   }
+               ]
+}

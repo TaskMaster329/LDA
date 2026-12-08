@@ -1,0 +1,13 @@
+Logs/*.log
+Reports/*/
+State/executions/*/
+State/backups/
+Exports/
+dist/
+Releases/
+*.zip
+*.zip.sha256
+*.msi
+.DS_Store
+Thumbs.db
+_*.ps1

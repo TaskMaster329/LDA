@@ -1,0 +1,854 @@
+﻿[
+    {
+        "EventId":  4609,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Windows is shutting down. All logon sessions will be terminated by this shutdown.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4826,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Boot Configuration Data loaded. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 General Settings: Load Options: %5 Advanced Options: %6 Configuration Access Policy: %7 System",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  12,
+        "Provider":  "Microsoft-Windows-Kernel-General",
+        "Found":  true,
+        "LogLinks":  "System",
+        "Description":  "Системное время запуска операционной системы: %7.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Сведения"
+                  }
+    },
+    {
+        "EventId":  12,
+        "Provider":  "Microsoft-Windows-Kernel-Boot",
+        "Found":  true,
+        "LogLinks":  "System;Microsoft-Windows-Kernel-Boot/Analytic;Microsoft-Windows-Kernel-Boot/Operational",
+        "Description":  "Variable %1 requires %2 bytes and was set with status %3.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Сведения"
+                  }
+    },
+    {
+        "EventId":  13,
+        "Provider":  "Microsoft-Windows-Kernel-General",
+        "Found":  true,
+        "LogLinks":  "System",
+        "Description":  "Системное время завершения работы операционной системы: %1.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Сведения"
+                  }
+    },
+    {
+        "EventId":  41,
+        "Provider":  "Microsoft-Windows-Kernel-Power",
+        "Found":  true,
+        "LogLinks":  "System;Microsoft-Windows-Kernel-Power/Diagnostic;Microsoft-Windows-Kernel-Power/Thermal-Diagnostic;Microsoft-Windows-Kernel-Power/Thermal-Operational",
+        "Description":  "Последний переход в спящий режим не был успешным. Возможные причины: отсутствие ответа, сбой или отключение питания системы.",
+        "Level":  {
+                      "Name":  "win:Critical",
+                      "Value":  1,
+                      "DisplayName":  "Критический"
+                  }
+    },
+    {
+        "EventId":  1074,
+        "Provider":  "User32",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  6005,
+        "Provider":  "EventLog",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  6006,
+        "Provider":  "EventLog",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  6008,
+        "Provider":  "EventLog",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  4688,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A new process has been created. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Process Information: New Process ID: %5 New Process Name: %6 Token Elevation Type: %7 Creator ",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4689,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A process has exited. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Process Information: Process ID: %6 Process Name: %7 Exit Status: %5",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  1,
+        "Provider":  "Microsoft-Windows-Sysmon",
+        "Found":  true,
+        "LogLinks":  "Microsoft-Windows-Sysmon/Operational",
+        "Description":  "Process Create: RuleName: %1 UtcTime: %2 ProcessGuid: %3 ProcessId: %4 Image: %5 FileVersion: %6 Description: %7 Product: %8 Company: %9 OriginalFileName: %10 CommandLine: %11 CurrentDirectory: %12 Us",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  1,
+        "Provider":  "Microsoft-Windows-Kernel-General",
+        "Found":  true,
+        "LogLinks":  "System",
+        "Description":  "Системное время изменено с %2 на %1.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Сведения"
+                  }
+    },
+    {
+        "EventId":  6416,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A new external device was recognized by the system. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Class ID: %5 Vendor IDs: %6 Compatible IDs: %7 Location Information: %8",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  1033,
+        "Provider":  "MsiInstaller",
+        "Found":  false,
+        "LogLinks":  "Application",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  1034,
+        "Provider":  "MsiInstaller",
+        "Found":  false,
+        "LogLinks":  "Application",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  11707,
+        "Provider":  "MsiInstaller",
+        "Found":  false,
+        "LogLinks":  "Application",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  11728,
+        "Provider":  "MsiInstaller",
+        "Found":  false,
+        "LogLinks":  "Application",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  4624,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "An account was successfully logged on. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Logon Type: %9 New Logon: Security ID: %5 Account Name: %6 Account Domain: %7 Logon ID:",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4625,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "An account failed to log on. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Logon Type: %11 Account For Which Logon Failed: Security ID: %5 Account Name: %6 Account Domain: ",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4634,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "An account was logged off. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Logon Type: %5 This event is generated when a logon session is destroyed. It may be positively corr",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4647,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "User initiated logoff: Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 This event is generated when a logoff is initiated. No further user-initiated activity can occur. This ",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  21,
+        "Provider":  "Microsoft-Windows-TerminalServices-LocalSessionManager",
+        "Found":  true,
+        "LogLinks":  "System;Microsoft-Windows-TerminalServices-LocalSessionManager/Admin;Microsoft-Windows-TerminalServices-LocalSessionManager/Analytic;Microsoft-Windows-TerminalServices-LocalSessionManager/Operational;Microsoft-Windows-TerminalServices-LocalSessionManager/Debug",
+        "Description":  "Службы удаленных рабочих столов: Успешный вход в систему: /Пользователь: %1 Код сеанса: %2 Адрес сети источника: %3",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Сведения"
+                  }
+    },
+    {
+        "EventId":  21,
+        "Provider":  "Microsoft-Windows-Sysmon",
+        "Found":  true,
+        "LogLinks":  "Microsoft-Windows-Sysmon/Operational",
+        "Description":  "WmiEventConsumerToFilter activity detected: RuleName: %1 EventType: %2 UtcTime: %3 Operation: %4 User: %5 Consumer: %6 Filter: %7",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  25,
+        "Provider":  "Microsoft-Windows-TerminalServices-LocalSessionManager",
+        "Found":  true,
+        "LogLinks":  "System;Microsoft-Windows-TerminalServices-LocalSessionManager/Admin;Microsoft-Windows-TerminalServices-LocalSessionManager/Analytic;Microsoft-Windows-TerminalServices-LocalSessionManager/Operational;Microsoft-Windows-TerminalServices-LocalSessionManager/Debug",
+        "Description":  "Службы удаленных рабочих столов: Успешное переподключение сеанса: Пользователь: %1 Код сеанса: %2 Адрес сети источника: %3",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Сведения"
+                  }
+    },
+    {
+        "EventId":  4771,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Kerberos pre-authentication failed. Account Information: Security ID: %2 Account Name: %1 Service Information: Service Name: %3 Network Information: Client Address: %7 Client Port: %8 Additional Infor",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4776,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "The computer attempted to validate the credentials for an account. Authentication Package: %1 Logon Account: %2 Source Workstation: %3 Error Code: %4",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4778,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A session was reconnected to a Window Station. Subject: Account Name: %1 Account Domain: %2 Logon ID: %3 Session: Session Name: %4 Additional Information: Client Name: %5 Client Address: %6 This event",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4779,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A session was disconnected from a Window Station. Subject: Account Name: %1 Account Domain: %2 Logon ID: %3 Session: Session Name: %4 Additional Information: Client Name: %5 Client Address: %6 This ev",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4672,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Special privileges assigned to new logon. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Privileges: %5",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4673,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A privileged service was called. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Service: Server: %5 Service Name: %6 Process: Process ID: %8 Process Name: %9 Service Request",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4720,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A user account was created. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 New Account: Security ID: %3 Account Name: %1 Account Domain: %2 Attributes: SAM Account Name: %9 ",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4722,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A user account was enabled. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4726,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A user account was deleted. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2 Additional Information: Privil",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4738,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A user account was changed. Subject: Security ID: %5 Account Name: %6 Account Domain: %7 Logon ID: %8 Target Account: Security ID: %4 Account Name: %2 Account Domain: %3 Changed Attributes: SAM Accoun",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4725,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A user account was disabled. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4740,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A user account was locked out. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Account That Was Locked Out: Security ID: %3 Account Name: %1 Additional Information: Caller Co",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4723,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "An attempt was made to change an account\u0027s password. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2 Addit",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4724,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "An attempt was made to reset an account\u0027s password. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4741,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A computer account was created. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 New Computer Account: Security ID: %3 Account Name: %1 Account Domain: %2 Attributes: SAM Acco",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4728,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A member was added to a security-enabled global group. Subject: Security ID: %6 Account Name: %7 Account Domain: %8 Logon ID: %9 Member: Security ID: %2 Account Name: %1 Group: Security ID: %5 Group N",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4732,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A member was added to a security-enabled local group. Subject: Security ID: %6 Account Name: %7 Account Domain: %8 Logon ID: %9 Member: Security ID: %2 Account Name: %1 Group: Security ID: %5 Group Na",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4756,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A member was added to a security-enabled universal group. Subject: Security ID: %6 Account Name: %7 Account Domain: %8 Logon ID: %9 Member: Security ID: %2 Account Name: %1 Group: Security ID: %5 Acco",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4656,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A handle to an object was requested. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Object: Object Server: %5 Object Type: %6 Object Name: %7 Handle ID: %8 Process Informati",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4674,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "An operation was attempted on a privileged object. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Object: Object Server: %5 Object Type: %6 Object Name: %7 Object Handle: %8",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4698,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A scheduled task was created. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4699,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A scheduled task was deleted. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4700,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A scheduled task was enabled. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4701,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A scheduled task was disabled. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4702,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A scheduled task was updated. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task New Content: %6",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  7045,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  4697,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A service was installed in the system. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Service Information: Service Name: %5 Service File Name: %6 Service Type: %7 Service St",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  7000,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7001,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7009,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7011,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7023,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7031,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7034,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  7036,
+        "Provider":  "Service Control Manager",
+        "Found":  false,
+        "LogLinks":  "System",
+        "Description":  "",
+        "Level":  null
+    },
+    {
+        "EventId":  5447,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A Windows Filtering Platform filter has been changed. Subject: Security ID: %2 Account Name: %3 Process Information: Process ID: %1 Provider Information: ID: %4 Name: %5 Change Information: Change Typ",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4946,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A change was made to the Windows Firewall exception list. A rule was added. Profile Changed: %1 Added Rule: Rule ID: %2 Rule Name: %3",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4947,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A change was made to the Windows Firewall exception list. A rule was modified. Profile Changed: %1 Modified Rule: Rule ID: %2 Rule Name: %3",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4948,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A change was made to the Windows Firewall exception list. A rule was deleted. Profile Changed: %1 Deleted Rule: Rule ID: %2 Rule Name: %3",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4949,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Windows Firewall settings were restored to the default values.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4950,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "A Windows Firewall setting was changed. Changed Profile: %1 New Setting: Type: %2 Value: %3",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4954,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Group Policy settings for Windows Firewall were changed, and the new settings were applied.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4956,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Windows Firewall changed the active profile. New Active Profile: %1",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4957,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Windows Firewall did not apply the following rule: Rule Information: ID: %1 Name: %2 Error Information: Reason: %3 resolved to an empty set.",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4958,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Windows Firewall did not apply the following rule because the rule referred to items not configured on this computer: Rule Information: ID: %1 Name: %2 Error Information: Error: %3 Reason: %4",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4819,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Central Access Policies on the machine have been changed. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Object: Object Server: %5 Object Type: %6 CAPs Added:%7 CAPs Deleted",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  4719,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "System audit policy was changed. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Audit Policy Change: Category: %5 Subcategory: %6 Subcategory GUID: %7 Changes: %8",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  6144,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "Security policy in the group policy objects has been applied successfully. Return Code: %1 GPO List: %2",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  6145,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Found":  true,
+        "LogLinks":  "Security",
+        "Description":  "One or more errors occured while processing security policy in the group policy objects. Error Code: %1 GPO List: %2",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  22,
+        "Provider":  "Microsoft-Windows-Sysmon",
+        "Found":  true,
+        "LogLinks":  "Microsoft-Windows-Sysmon/Operational",
+        "Description":  "Dns query: RuleName: %1 UtcTime: %2 ProcessGuid: %3 ProcessId: %4 QueryName: %5 QueryStatus: %6 QueryResults: %7 Image: %8 User: %9",
+        "Level":  {
+                      "Name":  "win:Informational",
+                      "Value":  4,
+                      "DisplayName":  "Information"
+                  }
+    },
+    {
+        "EventId":  22,
+        "Provider":  "Microsoft-Windows-Kernel-PnP",
+        "Found":  false,
+        "LogLinks":  "System;Microsoft-Windows-Kernel-PnP/Configuration;Microsoft-Windows-Kernel-PnP/Boot Diagnostic;Microsoft-Windows-Kernel-PnP/Device Enumeration Diagnostic;Microsoft-Windows-Kernel-PnP/Configuration Diagnostic;Microsoft-Windows-Kernel-PnP/Driver Diagnostic;Microsoft-Windows-Kernel-PnP/Driver Watchdog;Microsoft-Windows-Kernel-PnP/Device Management",
+        "Description":  "",
+        "Level":  null
+    }
+]

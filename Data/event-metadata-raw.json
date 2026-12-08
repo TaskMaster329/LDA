@@ -1,0 +1,457 @@
+﻿[
+    {
+        "Id":  4609,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Windows is shutting down. All logon sessions will be terminated by this shutdown."
+    },
+    {
+        "Id":  4826,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Boot Configuration Data loaded. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 General Settings: Load Options: %5 Advanced Options: %6 Configuration Acce"
+    },
+    {
+        "Id":  4688,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A new process has been created. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Process Information: New Process ID: %5 New Process Name: %6 Token Elevati"
+    },
+    {
+        "Id":  4689,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A process has exited. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Process Information: Process ID: %6 Process Name: %7 Exit Status: %5"
+    },
+    {
+        "Id":  6416,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A new external device was recognized by the system. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Class ID: %5 Vendor IDs: %6 Compatible IDs: %7 Locatio"
+    },
+    {
+        "Id":  4624,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "An account was successfully logged on. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Logon Type: %9 New Logon: Security ID: %5 Account Name: %6 Account "
+    },
+    {
+        "Id":  4625,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "An account failed to log on. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Logon Type: %11 Account For Which Logon Failed: Security ID: %5 Account Name:"
+    },
+    {
+        "Id":  4634,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "An account was logged off. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Logon Type: %5 This event is generated when a logon session is destroyed. It ma"
+    },
+    {
+        "Id":  4647,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "User initiated logoff: Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 This event is generated when a logoff is initiated. No further user-initiated activ"
+    },
+    {
+        "Id":  4771,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Kerberos pre-authentication failed. Account Information: Security ID: %2 Account Name: %1 Service Information: Service Name: %3 Network Information: Client Address: %7 Client Port:"
+    },
+    {
+        "Id":  4776,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "The computer attempted to validate the credentials for an account. Authentication Package: %1 Logon Account: %2 Source Workstation: %3 Error Code: %4"
+    },
+    {
+        "Id":  4778,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A session was reconnected to a Window Station. Subject: Account Name: %1 Account Domain: %2 Logon ID: %3 Session: Session Name: %4 Additional Information: Client Name: %5 Client Ad"
+    },
+    {
+        "Id":  4779,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A session was disconnected from a Window Station. Subject: Account Name: %1 Account Domain: %2 Logon ID: %3 Session: Session Name: %4 Additional Information: Client Name: %5 Client"
+    },
+    {
+        "Id":  4672,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Special privileges assigned to new logon. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Privileges: %5"
+    },
+    {
+        "Id":  4673,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A privileged service was called. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Service: Server: %5 Service Name: %6 Process: Process ID: %8 Process Name"
+    },
+    {
+        "Id":  4720,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A user account was created. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 New Account: Security ID: %3 Account Name: %1 Account Domain: %2 Attributes: S"
+    },
+    {
+        "Id":  4722,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A user account was enabled. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2"
+    },
+    {
+        "Id":  4726,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A user account was deleted. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2 Additional"
+    },
+    {
+        "Id":  4738,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A user account was changed. Subject: Security ID: %5 Account Name: %6 Account Domain: %7 Logon ID: %8 Target Account: Security ID: %4 Account Name: %2 Account Domain: %3 Changed At"
+    },
+    {
+        "Id":  4725,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A user account was disabled. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Account Domain: %2"
+    },
+    {
+        "Id":  4740,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A user account was locked out. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Account That Was Locked Out: Security ID: %3 Account Name: %1 Additional In"
+    },
+    {
+        "Id":  4723,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "An attempt was made to change an account\u0027s password. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Acco"
+    },
+    {
+        "Id":  4724,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "An attempt was made to reset an account\u0027s password. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 Target Account: Security ID: %3 Account Name: %1 Accou"
+    },
+    {
+        "Id":  4741,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A computer account was created. Subject: Security ID: %4 Account Name: %5 Account Domain: %6 Logon ID: %7 New Computer Account: Security ID: %3 Account Name: %1 Account Domain: %2 "
+    },
+    {
+        "Id":  4728,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A member was added to a security-enabled global group. Subject: Security ID: %6 Account Name: %7 Account Domain: %8 Logon ID: %9 Member: Security ID: %2 Account Name: %1 Group: Sec"
+    },
+    {
+        "Id":  4732,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A member was added to a security-enabled local group. Subject: Security ID: %6 Account Name: %7 Account Domain: %8 Logon ID: %9 Member: Security ID: %2 Account Name: %1 Group: Secu"
+    },
+    {
+        "Id":  4756,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A member was added to a security-enabled universal group. Subject: Security ID: %6 Account Name: %7 Account Domain: %8 Logon ID: %9 Member: Security ID: %2 Account Name: %1 Group: "
+    },
+    {
+        "Id":  4656,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A handle to an object was requested. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Object: Object Server: %5 Object Type: %6 Object Name: %7 Handle ID: "
+    },
+    {
+        "Id":  4674,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "An operation was attempted on a privileged object. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Object: Object Server: %5 Object Type: %6 Object Name: "
+    },
+    {
+        "Id":  4698,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A scheduled task was created. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6"
+    },
+    {
+        "Id":  4699,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A scheduled task was deleted. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6"
+    },
+    {
+        "Id":  4700,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A scheduled task was enabled. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6"
+    },
+    {
+        "Id":  4701,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A scheduled task was disabled. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task Content: %6"
+    },
+    {
+        "Id":  4702,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A scheduled task was updated. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Task Information: Task Name: %5 Task New Content: %6"
+    },
+    {
+        "Id":  4697,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A service was installed in the system. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Service Information: Service Name: %5 Service File Name: %6 Service"
+    },
+    {
+        "Id":  5447,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A Windows Filtering Platform filter has been changed. Subject: Security ID: %2 Account Name: %3 Process Information: Process ID: %1 Provider Information: ID: %4 Name: %5 Change Inf"
+    },
+    {
+        "Id":  4946,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A change was made to the Windows Firewall exception list. A rule was added. Profile Changed: %1 Added Rule: Rule ID: %2 Rule Name: %3"
+    },
+    {
+        "Id":  4947,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A change was made to the Windows Firewall exception list. A rule was modified. Profile Changed: %1 Modified Rule: Rule ID: %2 Rule Name: %3"
+    },
+    {
+        "Id":  4948,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A change was made to the Windows Firewall exception list. A rule was deleted. Profile Changed: %1 Deleted Rule: Rule ID: %2 Rule Name: %3"
+    },
+    {
+        "Id":  4949,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Windows Firewall settings were restored to the default values."
+    },
+    {
+        "Id":  4950,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "A Windows Firewall setting was changed. Changed Profile: %1 New Setting: Type: %2 Value: %3"
+    },
+    {
+        "Id":  4954,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Group Policy settings for Windows Firewall were changed, and the new settings were applied."
+    },
+    {
+        "Id":  4956,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Windows Firewall changed the active profile. New Active Profile: %1"
+    },
+    {
+        "Id":  4957,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Windows Firewall did not apply the following rule: Rule Information: ID: %1 Name: %2 Error Information: Reason: %3 resolved to an empty set."
+    },
+    {
+        "Id":  4958,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Windows Firewall did not apply the following rule because the rule referred to items not configured on this computer: Rule Information: ID: %1 Name: %2 Error Information: Error: %3"
+    },
+    {
+        "Id":  4819,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Central Access Policies on the machine have been changed. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Object: Object Server: %5 Object Type: %6 CAPs A"
+    },
+    {
+        "Id":  4719,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "System audit policy was changed. Subject: Security ID: %1 Account Name: %2 Account Domain: %3 Logon ID: %4 Audit Policy Change: Category: %5 Subcategory: %6 Subcategory GUID: %7 Ch"
+    },
+    {
+        "Id":  6144,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "Security policy in the group policy objects has been applied successfully. Return Code: %1 GPO List: %2"
+    },
+    {
+        "Id":  6145,
+        "Provider":  "Microsoft-Windows-Security-Auditing",
+        "Channel":  "Security",
+        "Title":  "One or more errors occured while processing security policy in the group policy objects. Error Code: %1 GPO List: %2"
+    },
+    {
+        "Id":  12,
+        "Provider":  "Microsoft-Windows-Kernel-General",
+        "Channel":  "System",
+        "Title":  "Системное время запуска операционной системы: %7."
+    },
+    {
+        "Id":  13,
+        "Provider":  "Microsoft-Windows-Kernel-General",
+        "Channel":  "System",
+        "Title":  "Системное время завершения работы операционной системы: %1."
+    },
+    {
+        "Id":  41,
+        "Provider":  "Microsoft-Windows-Kernel-Power",
+        "Channel":  "System",
+        "Title":  "Последний переход в спящий режим не был успешным. Возможные причины: отсутствие ответа, сбой или отключение питания системы."
+    },
+    {
+        "Id":  1,
+        "Provider":  "Microsoft-Windows-Sysmon",
+        "Channel":  "Microsoft-Windows-Sysmon/Operational",
+        "Title":  "Process Create: RuleName: %1 UtcTime: %2 ProcessGuid: %3 ProcessId: %4 Image: %5 FileVersion: %6 Description: %7 Product: %8 Company: %9 OriginalFileName: %10 CommandLine: %11 Curr"
+    },
+    {
+        "Id":  22,
+        "Provider":  "Microsoft-Windows-Sysmon",
+        "Channel":  "Microsoft-Windows-Sysmon/Operational",
+        "Title":  "Dns query: RuleName: %1 UtcTime: %2 ProcessGuid: %3 ProcessId: %4 QueryName: %5 QueryStatus: %6 QueryResults: %7 Image: %8 User: %9"
+    },
+    {
+        "Id":  21,
+        "Provider":  "Microsoft-Windows-TerminalServices-LocalSessionManager",
+        "Channel":  "System",
+        "Title":  "Службы удаленных рабочих столов: Успешный вход в систему: /Пользователь: %1 Код сеанса: %2 Адрес сети источника: %3"
+    },
+    {
+        "Id":  25,
+        "Provider":  "Microsoft-Windows-TerminalServices-LocalSessionManager",
+        "Channel":  "System",
+        "Title":  "Службы удаленных рабочих столов: Успешное переподключение сеанса: Пользователь: %1 Код сеанса: %2 Адрес сети источника: %3"
+    },
+    {
+        "Id":  1074,
+        "Provider":  "User32",
+        "Channel":  "System",
+        "Title":  "The process C:\\Windows\\system32\\winlogon.exe (WIN-11-ALIYEV) has initiated the Перезапустить of computer WIN-11-ALIYEV on behalf of user NT AUTHORITY\\СИСТЕМА for the following reas",
+        "HasSample":  true
+    },
+    {
+        "Id":  6005,
+        "Provider":  "EventLog",
+        "Channel":  "System",
+        "Title":  "Запущена служба журнала событий.",
+        "HasSample":  true
+    },
+    {
+        "Id":  6006,
+        "Provider":  "EventLog",
+        "Channel":  "System",
+        "Title":  "Служба журнала событий остановлена.",
+        "HasSample":  true
+    },
+    {
+        "Id":  6008,
+        "Provider":  "EventLog",
+        "Channel":  "System",
+        "Title":  "Предыдущее завершение работы системы в 16:49:22 на ‎25.‎11.‎2026 было неожиданным.",
+        "HasSample":  true
+    },
+    {
+        "Id":  7045,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "В системе установлена служба.",
+        "HasSample":  true
+    },
+    {
+        "Id":  7000,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Сбой при запуске службы \"VGAuthService\" из-за ошибки",
+        "HasSample":  true
+    },
+    {
+        "Id":  7001,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Classic provider Service Control Manager Event 7001",
+        "HasSample":  false
+    },
+    {
+        "Id":  7009,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Превышение времени ожидания (45000 мс) при ожидании подключения службы \"VMware Guest OS Customization Task\".",
+        "HasSample":  true
+    },
+    {
+        "Id":  7011,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Classic provider Service Control Manager Event 7011",
+        "HasSample":  false
+    },
+    {
+        "Id":  7023,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Служба \"Диспетчер скачанных карт\" завершена из-за ошибки",
+        "HasSample":  true
+    },
+    {
+        "Id":  7031,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Classic provider Service Control Manager Event 7031",
+        "HasSample":  false
+    },
+    {
+        "Id":  7034,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Classic provider Service Control Manager Event 7034",
+        "HasSample":  false
+    },
+    {
+        "Id":  7036,
+        "Provider":  "Service Control Manager",
+        "Channel":  "System",
+        "Title":  "Classic provider Service Control Manager Event 7036",
+        "HasSample":  false
+    },
+    {
+        "Id":  1033,
+        "Provider":  "MsiInstaller",
+        "Channel":  "Application",
+        "Title":  "Windows Installer installed the product. Product Name: Python 3.12.10 Add to Path (64-bit). Product Version: 3.12.10150.0. Product Language: 1033. Manufacturer: Python Software Fou",
+        "HasSample":  true
+    },
+    {
+        "Id":  1034,
+        "Provider":  "MsiInstaller",
+        "Channel":  "Application",
+        "Title":  "Windows Installer removed the product. Product Name: Velociraptor. Product Version: 0.75.6. Product Language: 1033. Manufacturer: Velocidex. Removal success or error status: 0.",
+        "HasSample":  true
+    },
+    {
+        "Id":  11707,
+        "Provider":  "MsiInstaller",
+        "Channel":  "Application",
+        "Title":  "Product: Python 3.12.10 Add to Path (64-bit) -- Installation completed successfully.",
+        "HasSample":  true
+    },
+    {
+        "Id":  11728,
+        "Provider":  "MsiInstaller",
+        "Channel":  "Application",
+        "Title":  "Product: Check Point VPN -- Configuration completed successfully.",
+        "HasSample":  true
+    }
+]

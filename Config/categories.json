@@ -1,0 +1,20 @@
+﻿{
+  "categories": [
+    { "id": "System", "name": "System", "nameRu": "Система" },
+    { "id": "Power", "name": "Power / Shutdown", "nameRu": "Питание / Завершение работы" },
+    { "id": "Process", "name": "Process Tracking", "nameRu": "Отслеживание процессов" },
+    { "id": "Logon", "name": "Logon / Logoff", "nameRu": "Вход / Выход" },
+    { "id": "AccountManagement", "name": "Account Management", "nameRu": "Управление учётными записями" },
+    { "id": "Privilege", "name": "Privilege Use", "nameRu": "Использование привилегий" },
+    { "id": "ObjectAccess", "name": "Object Access", "nameRu": "Доступ к объектам" },
+    { "id": "TaskScheduler", "name": "Task Scheduler", "nameRu": "Планировщик заданий" },
+    { "id": "Service", "name": "Services", "nameRu": "Службы" },
+    { "id": "Firewall", "name": "Firewall / WFP", "nameRu": "Брандмауэр / WFP" },
+    { "id": "Policy", "name": "Policy Change", "nameRu": "Изменение политик" },
+    { "id": "Installer", "name": "Windows Installer", "nameRu": "Установщик Windows" },
+    { "id": "Application", "name": "Application Log", "nameRu": "Журнал Application" },
+    { "id": "Sysmon", "name": "Sysmon", "nameRu": "Sysmon" },
+    { "id": "TerminalServices", "name": "Terminal Services", "nameRu": "Службы удалённых рабочих столов" },
+    { "id": "Device", "name": "Devices", "nameRu": "Устройства" }
+  ]
+}

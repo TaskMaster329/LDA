@@ -1,0 +1,504 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LDA — генерация и проверка Windows-событий"
+        Width="1320" Height="860" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1419" Foreground="#E8EEF7"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+  <Window.Resources>
+    <Style x:Key="NavBtn" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#CBD5E1"/>
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#1E293B"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PrimaryBtn" TargetType="Button">
+      <Setter Property="Background" Value="#2563EB"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="SecondaryBtn" TargetType="Button">
+      <Setter Property="Background" Value="#1E293B"/>
+      <Setter Property="Foreground" Value="#E2E8F0"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+      <Setter Property="Background" Value="#7F1D1D"/>
+      <Setter Property="Foreground" Value="#FEE2E2"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0B1220"/>
+      <Setter Property="Foreground" Value="#E8EEF7"/>
+      <Setter Property="BorderBrush" Value="#334155"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="CaretBrush" Value="#93C5FD"/>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Padding" Value="4"/>
+      <Setter Property="MinHeight" Value="30"/>
+    </Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="Background" Value="#121A24"/>
+      <Setter Property="Foreground" Value="#E8EEF7"/>
+      <Setter Property="BorderBrush" Value="#334155"/>
+      <Setter Property="RowBackground" Value="#121A24"/>
+      <Setter Property="AlternatingRowBackground" Value="#152033"/>
+      <Setter Property="HeadersVisibility" Value="Column"/>
+      <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+      <Setter Property="AutoGenerateColumns" Value="False"/>
+      <Setter Property="CanUserAddRows" Value="False"/>
+      <Setter Property="CanUserSortColumns" Value="True"/>
+      <Setter Property="CanUserResizeColumns" Value="True"/>
+      <Setter Property="SelectionMode" Value="Extended"/>
+      <Setter Property="SelectionUnit" Value="FullRow"/>
+      <Setter Property="RowHeight" Value="34"/>
+      <Setter Property="ColumnHeaderHeight" Value="36"/>
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="FontSize" Value="12.5"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+      <Setter Property="Background" Value="#1E293B"/>
+      <Setter Property="Foreground" Value="#E2E8F0"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="BorderBrush" Value="#334155"/>
+      <Setter Property="BorderThickness" Value="0,0,1,1"/>
+    </Style>
+    <Style TargetType="DataGridCell">
+      <Setter Property="Padding" Value="8,4"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="DataGridCell">
+            <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#E2E8F0"/>
+      <Setter Property="Margin" Value="0,0,16,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+
+  <DockPanel>
+    <!-- Header -->
+    <Border DockPanel.Dock="Top" Background="#111827" Padding="20,14" BorderBrush="#1F2937" BorderThickness="0,0,0,1">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock FontSize="28" FontWeight="SemiBold" Foreground="#F8FAFC">
+            <Run Text="LDA"/>
+            <Run Text="  ·  Event Lab" FontSize="16" Foreground="#94A3B8" FontWeight="Normal"/>
+          </TextBlock>
+          <TextBlock Text="Генерация реальных Windows-событий · проверка Event Log · безопасный откат"
+                     Foreground="#94A3B8" Margin="0,3,0,0" FontSize="12.5"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Background="#0B1220" CornerRadius="8" Padding="10,6" Margin="0,0,8,0">
+            <TextBlock x:Name="TxtAdminBadge" Text="Права: ?" Foreground="#FBBF24" FontSize="12"/>
+          </Border>
+          <Button x:Name="BtnTheme" Style="{StaticResource SecondaryBtn}" Content="Тема" Width="88"/>
+          <Button x:Name="BtnRefresh" Style="{StaticResource SecondaryBtn}" Content="Обновить каталог"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Status -->
+    <Border DockPanel.Dock="Bottom" Background="#111827" Padding="16,8" BorderBrush="#1F2937" BorderThickness="0,1,0,0">
+      <DockPanel>
+        <TextBlock x:Name="TxtStatusBar" DockPanel.Dock="Left" Foreground="#94A3B8" Text="Готово"/>
+        <TextBlock x:Name="TxtVersionBar" DockPanel.Dock="Right" Foreground="#64748B" HorizontalAlignment="Right" FontSize="12"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Nav -->
+    <Border DockPanel.Dock="Left" Width="210" Background="#111827" BorderBrush="#1F2937" BorderThickness="0,0,1,0" Padding="10">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Разделы" Foreground="#64748B" FontSize="11" Margin="8,4,0,10"/>
+        <StackPanel>
+          <Button x:Name="NavDashboard" Style="{StaticResource NavBtn}" Content="🏠  Главная"/>
+          <Button x:Name="NavCatalog" Style="{StaticResource NavBtn}" Content="📋  Каталог событий"/>
+          <Button x:Name="NavDetails" Style="{StaticResource NavBtn}" Content="🔎  Карточка события"/>
+          <Button x:Name="NavExecution" Style="{StaticResource NavBtn}" Content="▶  Запуск"/>
+          <Button x:Name="NavSettings" Style="{StaticResource NavBtn}" Content="⚙  Настройки"/>
+          <Button x:Name="NavReports" Style="{StaticResource NavBtn}" Content="📄  Отчёты"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Grid Margin="18">
+      <!-- HOME -->
+      <ScrollViewer x:Name="PageDashboard" Visibility="Visible" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Text="Главная" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock Text="Выберите события → запустите генерацию → проверьте результат в Event Log"
+                     Foreground="#94A3B8" Margin="0,0,0,14"/>
+
+          <Border Background="#172554" BorderBrush="#1D4ED8" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+            <StackPanel>
+              <TextBlock Text="Быстрый старт" FontWeight="SemiBold" FontSize="15" Foreground="#DBEAFE" Margin="0,0,0,8"/>
+              <TextBlock TextWrapping="Wrap" Foreground="#BFDBFE" LineHeight="20"
+                         Text="1) Откройте «Каталог» и отметьте безопасные события (например 4688 или 4720).&#10;2) Перейдите в «Запуск» и нажмите «Запустить выбранные».&#10;3) Дождитесь статуса «Успех» — запись должна появиться в Event Log.&#10;4) Временные объекты откатываются автоматически. Можно включить до 3 проверок параллельно."/>
+              <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="BtnQuickCatalog" Style="{StaticResource PrimaryBtn}" Content="Открыть каталог"/>
+                <Button x:Name="BtnQuickSafe" Style="{StaticResource SecondaryBtn}" Content="Выбрать безопасные (4688, 4720)"/>
+                <Button x:Name="BtnQuickRun" Style="{StaticResource SecondaryBtn}" Content="Перейти к запуску"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <UniformGrid Columns="3" Rows="2" Margin="0,0,0,14">
+            <Border x:Name="CardStatTotal" Background="#1A2332" CornerRadius="10" Margin="0,0,8,8" Padding="14"
+                    Cursor="Hand" ToolTip="Нажмите — открыть весь каталог">
+              <StackPanel>
+                <TextBlock Text="Всего в каталоге" Foreground="#94A3B8"/>
+                <TextBlock x:Name="StatTotal" Text="0" FontSize="30" FontWeight="SemiBold"/>
+                <TextBlock Text="нажмите для списка →" Foreground="#64748B" FontSize="11" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="CardStatOk" Background="#1A2332" CornerRadius="10" Margin="0,0,8,8" Padding="14"
+                    Cursor="Hand" ToolTip="Нажмите — успешные из последнего запуска">
+              <StackPanel>
+                <TextBlock Text="Успешно сейчас" Foreground="#94A3B8"/>
+                <TextBlock x:Name="StatOk" Text="0" FontSize="30" FontWeight="SemiBold" Foreground="#34D399"/>
+                <TextBlock Text="нажмите для списка →" Foreground="#64748B" FontSize="11" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="CardStatFail" Background="#1A2332" CornerRadius="10" Margin="0,0,0,8" Padding="14"
+                    Cursor="Hand" ToolTip="Нажмите — ошибки и таймауты последнего запуска">
+              <StackPanel>
+                <TextBlock Text="Ошибки / таймауты" Foreground="#94A3B8"/>
+                <TextBlock x:Name="StatFail" Text="0" FontSize="30" FontWeight="SemiBold" Foreground="#F87171"/>
+                <TextBlock Text="нажмите для списка →" Foreground="#64748B" FontSize="11" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="CardStatCond" Background="#1A2332" CornerRadius="10" Margin="0,0,8,0" Padding="14"
+                    Cursor="Hand" ToolTip="Нажмите — что не настроено и как исправить">
+              <StackPanel>
+                <TextBlock Text="Нужна настройка" Foreground="#94A3B8"/>
+                <TextBlock x:Name="StatCond" Text="0" FontSize="30" FontWeight="SemiBold" Foreground="#FBBF24"/>
+                <TextBlock Text="нажмите: что и как настроить →" Foreground="#FBBF24" FontSize="11" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="CardStatSkip" Background="#1A2332" CornerRadius="10" Margin="0,0,8,0" Padding="14"
+                    Cursor="Hand" ToolTip="Нажмите — пропущенные события">
+              <StackPanel>
+                <TextBlock Text="Пропущено" Foreground="#94A3B8"/>
+                <TextBlock x:Name="StatSkip" Text="0" FontSize="30" FontWeight="SemiBold"/>
+                <TextBlock Text="нажмите для списка →" Foreground="#64748B" FontSize="11" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="CardStatRbFail" Background="#1A2332" CornerRadius="10" Padding="14"
+                    Cursor="Hand" ToolTip="Нажмите — ошибки отката">
+              <StackPanel>
+                <TextBlock Text="Ошибки отката" Foreground="#94A3B8"/>
+                <TextBlock x:Name="StatRbFail" Text="0" FontSize="30" FontWeight="SemiBold" Foreground="#FB7185"/>
+                <TextBlock Text="нажмите для списка →" Foreground="#64748B" FontSize="11" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+
+          <Border Background="#1A2332" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Текущая операция" Foreground="#94A3B8"/>
+              <TextBlock x:Name="TxtRunStatus" Text="Ожидание запуска" FontSize="16" Margin="0,4,0,10"/>
+              <ProgressBar x:Name="ProgressMain" Height="12" Minimum="0" Maximum="100" Value="0"/>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#1A2332" CornerRadius="10" Padding="14">
+            <StackPanel>
+              <TextBlock Text="Что означают статусы" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <TextBlock TextWrapping="Wrap" Foreground="#94A3B8" LineHeight="19"
+                         Text="SUPPORTED — можно запускать автоматически&#10;CONDITIONAL — нужны условия (домен, Sysmon, reboot, MSI)&#10;MANUAL — только вручную&#10;UNSUPPORTED — безопасная генерация запрещена&#10;&#10;Карточки сверху кликабельны: например «Нужна настройка» покажет, чего не хватает и как это включить."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- INSIGHTS / drill-down from dashboard cards -->
+      <Grid x:Name="PageInsights" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,8">
+          <TextBlock x:Name="TxtInsightsTitle" Text="Детали" FontSize="24" FontWeight="SemiBold"/>
+          <Button x:Name="BtnInsightsBack" DockPanel.Dock="Right" Style="{StaticResource SecondaryBtn}" Content="← На главную" HorizontalAlignment="Right"/>
+        </DockPanel>
+        <TextBlock x:Name="TxtInsightsSubtitle" Grid.Row="1" Foreground="#94A3B8" Margin="0,0,0,10" TextWrapping="Wrap"
+                   Text="Выберите карточку на главной, чтобы увидеть подробности."/>
+        <Border Grid.Row="2" Background="#1A2332" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+          <StackPanel>
+            <TextBlock Text="Как настроить / что сделать" FontWeight="SemiBold" Foreground="#FBBF24" Margin="0,0,0,6"/>
+            <TextBlock x:Name="TxtInsightsHowto" TextWrapping="Wrap" Foreground="#CBD5E1" LineHeight="20"
+                       Text="—"/>
+          </StackPanel>
+        </Border>
+        <DataGrid x:Name="GridInsights" Grid.Row="3">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="ID" Binding="{Binding EventId}" Width="64"/>
+            <DataGridTextColumn Header="Событие" Binding="{Binding NameRu}" Width="200"/>
+            <DataGridTextColumn Header="Статус" Binding="{Binding StatusRu}" Width="120"/>
+            <DataGridTextColumn Header="Что не так" Binding="{Binding Problem}" Width="220"/>
+            <DataGridTextColumn Header="Как настроить" Binding="{Binding Howto}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
+          <Button x:Name="BtnInsightsSelect" Style="{StaticResource PrimaryBtn}" Content="Выбрать эти в каталоге"/>
+          <Button x:Name="BtnInsightsOpenCatalog" Style="{StaticResource SecondaryBtn}" Content="Открыть каталог"/>
+          <Button x:Name="BtnInsightsToRun" Style="{StaticResource SecondaryBtn}" Content="Перейти к запуску"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- CATALOG -->
+      <Grid x:Name="PageCatalog" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,8">
+          <TextBlock Text="Каталог событий" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock x:Name="TxtSelectionCount" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                     VerticalAlignment="Center" Foreground="#93C5FD" Text="Выбрано: 0"/>
+        </DockPanel>
+        <TextBlock Grid.Row="1" Foreground="#94A3B8" Margin="0,0,0,10"
+                   Text="Отметьте события галочкой. Журналы: Security, System, Application, Sysmon. Двойной клик — карточка события."/>
+
+        <Border Grid.Row="2" Background="#1A2332" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+          <WrapPanel>
+            <StackPanel Margin="0,0,12,8" Width="110">
+              <TextBlock Text="Event ID" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,3"/>
+              <TextBox x:Name="TxtSearchId" ToolTip="Например: 4720"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8" Width="220">
+              <TextBlock Text="Название" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,3"/>
+              <TextBox x:Name="TxtSearchName" ToolTip="Поиск по EN/RU названию"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8" Width="230">
+              <TextBlock Text="Provider" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,3"/>
+              <ComboBox x:Name="CmbProvider"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8" Width="200">
+              <TextBlock Text="Channel" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,3"/>
+              <ComboBox x:Name="CmbChannel"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8" Width="160">
+              <TextBlock Text="Категория" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,3"/>
+              <ComboBox x:Name="CmbCategory"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8" Width="150">
+              <TextBlock Text="Статус" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,3"/>
+              <ComboBox x:Name="CmbStatus"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,8">
+              <Button x:Name="BtnFilter" Style="{StaticResource PrimaryBtn}" Content="Применить"/>
+              <Button x:Name="BtnSelectAll" Style="{StaticResource SecondaryBtn}" Content="Выбрать все"/>
+              <Button x:Name="BtnClearSel" Style="{StaticResource SecondaryBtn}" Content="Снять выбор"/>
+              <Button x:Name="BtnSelectSupported" Style="{StaticResource SecondaryBtn}" Content="Только SUPPORTED"/>
+              <Button x:Name="BtnExportTask" Style="{StaticResource SecondaryBtn}" Content="Экспорт задачи (.ps1)"
+                      ToolTip="Собрать один PowerShell-скрипт для клиента по выбранным событиям (с откатом)"/>
+            </StackPanel>
+          </WrapPanel>
+        </Border>
+
+        <DataGrid x:Name="GridCatalog" Grid.Row="3" IsReadOnly="False">
+          <DataGrid.Columns>
+            <DataGridCheckBoxColumn Header="Выбор" Binding="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="64" IsReadOnly="False"/>
+            <DataGridTextColumn Header="ID" Binding="{Binding EventId}" Width="64" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Что это" Binding="{Binding NameRu}" Width="*" MinWidth="200" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Журнал" Binding="{Binding ChannelShort}" Width="100" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="120" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Можно ли запускать" Binding="{Binding SupportStatusRu}" Width="140" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Откат" Binding="{Binding Rollback}" Width="110" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Источник" Binding="{Binding Provider}" Width="180" IsReadOnly="True"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+
+      <!-- DETAILS -->
+      <ScrollViewer x:Name="PageDetails" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Text="Карточка события" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock Text="Выберите событие в каталоге — здесь появятся условия и план действий."
+                     Foreground="#94A3B8" Margin="0,0,0,12"/>
+          <Border Background="#1A2332" CornerRadius="10" Padding="16">
+            <StackPanel>
+              <TextBlock x:Name="DetCatalogKey" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" Text="Событие не выбрано"/>
+              <TextBlock x:Name="DetBody" TextWrapping="Wrap" LineHeight="22" Foreground="#CBD5E1"
+                         Text="Откройте «Каталог событий» и кликните по строке."/>
+              <Button x:Name="BtnDetailsToRun" Style="{StaticResource PrimaryBtn}" Content="Перейти к запуску" Margin="0,16,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- EXECUTION -->
+      <Grid x:Name="PageExecution" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Запуск генерации" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBlock Grid.Row="1" Foreground="#94A3B8" Margin="0,0,0,12" TextWrapping="Wrap"
+                   Text="LDA выполнит реальные действия Windows, проверит Event Log и откатит временные объекты."/>
+
+        <Border Grid.Row="2" Background="#1A2332" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+          <StackPanel>
+            <WrapPanel>
+              <Button x:Name="BtnRunSelected" Style="{StaticResource PrimaryBtn}" Content="▶  Запустить выбранные"/>
+              <Button x:Name="BtnRunFiltered" Style="{StaticResource SecondaryBtn}" Content="Запустить видимые в фильтре"/>
+              <Button x:Name="BtnExportTaskRun" Style="{StaticResource SecondaryBtn}" Content="Экспорт задачи (.ps1)"/>
+              <Button x:Name="BtnCancel" Style="{StaticResource DangerBtn}" Content="Отмена"/>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <CheckBox x:Name="ChkConfirm" Content="Подтверждаю необратимые / reboot сценарии"/>
+              <CheckBox x:Name="ChkDomain" Content="Разрешаю операции Active Directory"/>
+              <CheckBox x:Name="ChkParallel" Content="Многопоточно (до 3 сразу)" IsChecked="True" ToolTip="Параллельная проверка: не более 3 событий одновременно"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Background="#1A2332" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+          <StackPanel>
+            <TextBlock Text="Прогресс" Foreground="#94A3B8" FontSize="11"/>
+            <TextBlock x:Name="TxtExecCurrent" Text="Нет активной операции" Margin="0,4,0,8"/>
+            <ProgressBar x:Name="ProgressExec" Height="12" Minimum="0" Maximum="100"/>
+          </StackPanel>
+        </Border>
+
+        <DataGrid x:Name="GridResults" Grid.Row="4">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="ID" Binding="{Binding EventId}" Width="64"/>
+            <DataGridTextColumn Header="Событие" Binding="{Binding NameRu}" Width="200"/>
+            <DataGridTextColumn Header="Журнал" Binding="{Binding ChannelShort}" Width="100"/>
+            <DataGridTextColumn Header="Результат" Binding="{Binding GenerationStatusRu}" Width="120"/>
+            <DataGridTextColumn Header="Откат" Binding="{Binding RollbackStatusRu}" Width="120"/>
+            <DataGridTextColumn Header="№ записи" Binding="{Binding EventRecordID}" Width="90"/>
+            <DataGridTextColumn Header="Подробности" Binding="{Binding Message}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+
+      <!-- SETTINGS -->
+      <ScrollViewer x:Name="PageSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+          <TextBlock Text="Настройки" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+          <Border Background="#1A2332" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Проверка Event Log" FontWeight="SemiBold" Margin="0,0,0,10"/>
+              <TextBlock Text="Таймаут ожидания события (секунды)" Foreground="#94A3B8" Margin="0,0,0,4"/>
+              <TextBox x:Name="TxtTimeout" Width="140" HorizontalAlignment="Left"/>
+              <TextBlock Text="Интервал опроса (мс)" Foreground="#94A3B8" Margin="0,10,0,4"/>
+              <TextBox x:Name="TxtPoll" Width="140" HorizontalAlignment="Left"/>
+              <CheckBox x:Name="ChkRollback" Content="Автоматический откат после генерации" Margin="0,14,0,0" IsChecked="True"/>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#1A2332" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Domain Mode" FontWeight="SemiBold" Margin="0,0,0,10"/>
+              <CheckBox x:Name="ChkDomainMode" Content="Включить доменный режим"/>
+              <TextBlock Text="DN тестового OU (только для AD-операций)" Foreground="#94A3B8" Margin="0,10,0,4"/>
+              <TextBox x:Name="TxtTestOu" Width="560" HorizontalAlignment="Left"
+                       ToolTip="Пример: OU=Lda,OU=Lab,DC=contoso,DC=local"/>
+              <TextBlock Text="Префикс временных объектов" Foreground="#94A3B8" Margin="0,10,0,4"/>
+              <TextBox x:Name="TxtPrefix" Width="200" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#1A2332" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Обновления приложения" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <TextBlock TextWrapping="Wrap" Foreground="#94A3B8" LineHeight="19" Margin="0,0,0,10"
+                         Text="Если своего репозитория нет — оставьте поле пустым. Автоустановка без SHA256 не выполняется."/>
+
+              <TextBlock Text="URL источника обновлений" Foreground="#93C5FD" Margin="0,0,0,4"/>
+              <TextBox x:Name="TxtUpdateUrl" Width="640" HorizontalAlignment="Left"
+                       ToolTip="GitHub Releases API или JSON endpoint"/>
+
+              <Border Background="#0B1220" CornerRadius="8" Padding="12" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="Что сюда писать" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="0,0,0,6"/>
+                  <TextBlock TextWrapping="Wrap" Foreground="#94A3B8" LineHeight="19"
+                             Text="Вариант A — GitHub Releases API:&#10;https://api.github.com/repos/ВАШ_ОРГ/Lda/releases/latest&#10;&#10;Вариант B — свой JSON:&#10;https://example.com/lda/update.json&#10;&#10;Формат JSON:&#10;{&#10;  &quot;version&quot;: &quot;1.0.1&quot;,&#10;  &quot;changelog&quot;: &quot;Что нового&quot;,&#10;  &quot;downloadUrl&quot;: &quot;https://.../Lda-1.0.1.zip&quot;,&#10;  &quot;sha256&quot;: &quot;ХЕШ_ФАЙЛА&quot;&#10;}"/>
+                  <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button x:Name="BtnPasteGithubExample" Style="{StaticResource SecondaryBtn}" Content="Вставить пример GitHub URL"/>
+                    <Button x:Name="BtnClearUpdateUrl" Style="{StaticResource SecondaryBtn}" Content="Очистить"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                <Button x:Name="BtnSaveSettings" Style="{StaticResource PrimaryBtn}" Content="Сохранить настройки"/>
+                <Button x:Name="BtnCheckUpdate" Style="{StaticResource SecondaryBtn}" Content="Проверить обновления"/>
+              </StackPanel>
+              <TextBlock x:Name="TxtUpdateInfo" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#A5B4FC"/>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Foreground="#64748B" Text="Режим генерации: MIXED (только реальные native-события, без подделки журналов)."/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- REPORTS -->
+      <Grid x:Name="PageReports" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+          <TextBlock Text="Отчёты" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock Foreground="#94A3B8" Text="История прогонов из папки Reports (JSON / CSV / TXT)."/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+          <Button x:Name="BtnRefreshReports" Style="{StaticResource PrimaryBtn}" Content="Обновить список"/>
+          <Button x:Name="BtnOpenReport" Style="{StaticResource SecondaryBtn}" Content="Открыть выбранную папку"/>
+        </StackPanel>
+        <ListBox x:Name="ListReports" Grid.Row="2" Background="#121A24" Foreground="#E8EEF7" BorderBrush="#334155" Padding="6"/>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>
