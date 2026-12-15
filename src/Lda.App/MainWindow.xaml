@@ -13,7 +13,7 @@
 
     <Grid Margin="18,16,18,8">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="220"/>
+        <ColumnDefinition x:Name="SidebarColumn" Width="248"/>
         <ColumnDefinition Width="18"/>
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
@@ -21,17 +21,22 @@
       <!-- Sidebar -->
       <Border Background="{StaticResource BrushSurface}" CornerRadius="18" BorderBrush="{StaticResource BrushLine}" BorderThickness="1" Padding="14,18">
         <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Margin="4,0,4,22">
-            <TextBlock FontFamily="Sitka Display, Cambria, Georgia" FontSize="34" FontWeight="SemiBold"
-                       Foreground="{StaticResource BrushTeal}" Text="LDA"/>
-            <TextBlock Text="Event Lab" Foreground="{StaticResource BrushMuted}" Margin="0,2,0,0" FontSize="12.5"/>
-            <Border Height="1" Background="{StaticResource BrushLine}" Margin="0,16,0,0"/>
-          </StackPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="4,0,4,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource NavBtn}" Padding="8,6" Margin="0" Click="BtnCollapse_Click" ToolTip="Свернуть меню">
+              <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE700;" FontSize="14"/>
+            </Button>
+            <StackPanel>
+              <TextBlock x:Name="BrandText" FontFamily="Segoe UI" FontSize="22" FontWeight="SemiBold"
+                         Foreground="{StaticResource BrushTeal}" Text="LDA"/>
+              <TextBlock x:Name="BrandSub" Text="Event Lab" Foreground="{StaticResource BrushMuted}" FontSize="12"/>
+            </StackPanel>
+          </DockPanel>
 
           <StackPanel DockPanel.Dock="Bottom" Margin="4,16,4,0">
             <Border Background="{StaticResource BrushSurfaceAlt}" CornerRadius="12" Padding="12,10">
               <StackPanel>
-                <TextBlock x:Name="TxtAdminBadge" Text="Права: ?" FontSize="12" Foreground="{StaticResource BrushGold}"/>
+                <TextBlock x:Name="TxtUserCaption" Text="Локальная лаборатория" FontSize="12" FontWeight="SemiBold"/>
+                <TextBlock x:Name="TxtAdminBadge" Text="Права: ?" FontSize="12" Foreground="{StaticResource BrushGold}" Margin="0,4,0,0"/>
                 <TextBlock x:Name="TxtVersion" Text="v—" FontSize="11" Foreground="{StaticResource BrushMuted}" Margin="0,4,0,0"/>
               </StackPanel>
             </Border>
@@ -39,18 +44,43 @@
 
           <StackPanel>
             <TextBlock Text="РАЗДЕЛЫ" Foreground="{StaticResource BrushMuted}" FontSize="10" FontWeight="SemiBold" Margin="8,0,0,8"/>
-            <Button x:Name="NavHome" Style="{StaticResource NavBtnActive}" Content="Главная" Click="Nav_Click" Tag="Home"/>
-            <Button x:Name="NavCatalog" Style="{StaticResource NavBtn}" Content="Каталог" Click="Nav_Click" Tag="Catalog"/>
-            <Button x:Name="NavDetails" Style="{StaticResource NavBtn}" Content="Карточка" Click="Nav_Click" Tag="Details"/>
-            <Button x:Name="NavRun" Style="{StaticResource NavBtn}" Content="Запуск" Click="Nav_Click" Tag="Run"/>
-            <Button x:Name="NavReports" Style="{StaticResource NavBtn}" Content="Отчёты" Click="Nav_Click" Tag="Reports"/>
-            <Button x:Name="NavSettings" Style="{StaticResource NavBtn}" Content="Настройки" Click="Nav_Click" Tag="Settings"/>
+            <Button x:Name="NavHome" Style="{StaticResource NavBtnActive}" Click="Nav_Click" Tag="Home">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" Width="22"/><TextBlock x:Name="NavHomeLabel" Text="Главная"/></StackPanel>
+            </Button>
+            <Button x:Name="NavCatalog" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Catalog">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8FD;" Width="22"/><TextBlock x:Name="NavCatalogLabel" Text="Каталог"/></StackPanel>
+            </Button>
+            <Button x:Name="NavDetails" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Details">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A5;" Width="22"/><TextBlock x:Name="NavDetailsLabel" Text="Карточка"/></StackPanel>
+            </Button>
+            <Button x:Name="NavRun" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Run">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" Width="22"/><TextBlock x:Name="NavRunLabel" Text="Запуск"/></StackPanel>
+            </Button>
+            <Button x:Name="NavReports" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Reports">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9F9;" Width="22"/><TextBlock x:Name="NavReportsLabel" Text="Отчёты"/></StackPanel>
+            </Button>
+            <Button x:Name="NavSettings" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Settings">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" Width="22"/><TextBlock x:Name="NavSettingsLabel" Text="Настройки"/></StackPanel>
+            </Button>
           </StackPanel>
         </DockPanel>
       </Border>
 
-      <!-- Pages -->
       <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushLine}" BorderThickness="1"
+                CornerRadius="14" Padding="18,12" Margin="0,0,0,12">
+          <DockPanel>
+            <StackPanel>
+              <TextBlock x:Name="TxtPageTitle" Text="Обзор" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock x:Name="TxtPageHint" Text="Сводка каталога и быстрые действия" Foreground="{StaticResource BrushMuted}" Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Grid Grid.Row="1">
 
         <!-- HOME -->
         <ScrollViewer x:Name="PageHome" VerticalScrollBarVisibility="Auto">
@@ -63,19 +93,19 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                   <TextBlock Text="LDA" FontFamily="Sitka Display, Cambria, Georgia" FontSize="42" FontWeight="SemiBold" Foreground="#F0FDFA"/>
-                  <TextBlock Text="Генерация реальных Windows-событий · проверка журнала · откат"
-                             Foreground="#99F6E4" Margin="0,6,0,18" FontSize="14" TextWrapping="Wrap"/>
+                  <TextBlock Text="Генерация реальных Windows-событий, проверка журнала и откат"
+                             Foreground="#DBEAFE" Margin="0,6,0,18" FontSize="14" TextWrapping="Wrap"/>
                   <WrapPanel>
                     <Button Style="{StaticResource PrimaryBtn}" Content="Открыть каталог" Click="BtnGoCatalog_Click"
-                            Background="#F0FDFA" Foreground="#0F766E"/>
+                            Background="#FFFFFF" Foreground="#1D4ED8"/>
                     <Button Style="{StaticResource SecondaryBtn}" Content="Безопасные 4688 / 4720" Click="BtnSafeDemo_Click"
-                            Background="#115E59" Foreground="#ECFDF5" BorderBrush="#0F766E"/>
+                            Background="#1E40AF" Foreground="#EFF6FF" BorderBrush="#1D4ED8"/>
                     <Button Style="{StaticResource SecondaryBtn}" Content="К запуску" Click="BtnGoRun_Click"
-                            Background="#115E59" Foreground="#ECFDF5" BorderBrush="#0F766E"/>
+                            Background="#1E40AF" Foreground="#EFF6FF" BorderBrush="#1D4ED8"/>
                   </WrapPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="24,0,0,0">
-                  <TextBlock Text="Выбрано" Foreground="#99F6E4" HorizontalAlignment="Right"/>
+                  <TextBlock Text="Выбрано" Foreground="#DBEAFE" HorizontalAlignment="Right"/>
                   <TextBlock x:Name="HeroSelected" Text="0" FontSize="48" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Right"/>
                 </StackPanel>
               </Grid>
@@ -224,7 +254,7 @@
           <StackPanel Margin="0,0,0,12">
             <TextBlock Text="Запуск генерации" FontSize="24" FontFamily="Sitka Display, Cambria" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <TextBlock Foreground="{StaticResource BrushMuted}" TextWrapping="Wrap"
-                       Text="LDA выполнит действия Windows, проверит Event Log и откатит временные объекты."/>
+                       Text="Сначала выполняются обычные события. Если включено подтверждение, перезагрузка и выключение встают в самый конец очереди."/>
           </StackPanel>
 
           <Border Grid.Row="1" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushLine}"
@@ -237,7 +267,7 @@
                 <Button x:Name="BtnCancel" Style="{StaticResource DangerBtn}" Content="Отмена" Click="BtnCancel_Click"/>
               </WrapPanel>
               <WrapPanel Margin="0,12,0,0">
-                <CheckBox x:Name="ChkConfirm" Content="Подтверждаю необратимые / reboot"/>
+                <CheckBox x:Name="ChkConfirm" Content="Разрешить reboot или shutdown в конце очереди" ToolTip="Остальные события завершатся раньше. Затем одна перезагрузка или одно выключение через 20 секунд. Отмена: shutdown /a"/>
                 <CheckBox x:Name="ChkDomain" Content="Разрешаю операции Active Directory"/>
                 <CheckBox x:Name="ChkParallel" Content="Многопоточно (до 3)" IsChecked="True"/>
               </WrapPanel>
@@ -309,6 +339,7 @@
             </Border>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
       </Grid>
     </Grid>
 

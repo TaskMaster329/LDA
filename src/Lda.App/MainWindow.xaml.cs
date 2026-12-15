@@ -131,6 +131,33 @@ public partial class MainWindow : Window
         SetNav(NavRun, page == "Run");
         SetNav(NavReports, page == "Reports");
         SetNav(NavSettings, page == "Settings");
+        (TxtPageTitle.Text, TxtPageHint.Text) = page switch
+        {
+            "Catalog" => ("Каталог", "Фильтр, выбор и экспорт событий"),
+            "Details" => ("Карточка", "Требования, ограничения и план генерации"),
+            "Run" => ("Запуск", "Обычные события идут первыми, reboot и shutdown — в конце"),
+            "Reports" => ("Отчёты", "JSON, CSV и текст последнего прогона"),
+            "Settings" => ("Настройки", "Таймауты проверки журнала и тестовые объекты"),
+            _ => ("Обзор", "Сводка каталога и быстрые действия")
+        };
+    }
+
+    private bool _navCollapsed;
+
+    private void BtnCollapse_Click(object sender, RoutedEventArgs e)
+    {
+        _navCollapsed = !_navCollapsed;
+        SidebarColumn.Width = new GridLength(_navCollapsed ? 76 : 248);
+        var labels = _navCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        BrandText.Visibility = labels;
+        BrandSub.Visibility = labels;
+        TxtUserCaption.Visibility = labels;
+        NavHomeLabel.Visibility = labels;
+        NavCatalogLabel.Visibility = labels;
+        NavDetailsLabel.Visibility = labels;
+        NavRunLabel.Visibility = labels;
+        NavReportsLabel.Visibility = labels;
+        NavSettingsLabel.Visibility = labels;
     }
 
     private static void SetNav(Button btn, bool active)
@@ -246,8 +273,21 @@ public partial class MainWindow : Window
     {
         if (events.Count == 0)
         {
-            MessageBox.Show("Выберите события в каталоге.", "LDA");
+            MessageBox.Show(this, "Выберите события в каталоге.", "LDA", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
+        }
+
+        if (ChkConfirm.IsChecked == true && events.Any(PowerCycleEvents.IsDeferred))
+        {
+            var reboot = events.Any(PowerCycleEvents.PrefersReboot);
+            var kind = reboot ? "перезагрузка" : "выключение";
+            var answer = MessageBox.Show(
+                this,
+                $"Сначала выполнятся остальные события.\nВ конце очереди — {kind} через 20 секунд.\nОтмена после старта: shutdown /a",
+                "LDA",
+                MessageBoxButton.OKCancel,
+                MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.OK) return;
         }
 
         _cts?.Cancel();

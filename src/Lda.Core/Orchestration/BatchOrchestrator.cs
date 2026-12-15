@@ -39,32 +39,27 @@ public sealed class BatchOrchestrator
         var auditSubs = events.SelectMany(e => e.AuditPolicy).Where(s => !string.IsNullOrWhiteSpace(s));
         _audit.PrepareBatch(auditSubs, batchId);
 
-        LdaLog.Info($"Parallel batch: max {maxParallel} concurrent (of {events.Count})", "Core", batchId);
-
-        var results = new ExecutionResult[events.Count];
-        using var gate = new SemaphoreSlim(maxParallel, maxParallel);
-        var tasks = new List<Task>();
-
+        var deferred = new List<int>();
+        var leading = new List<int>();
         for (var i = 0; i < events.Count; i++)
         {
-            var index = i;
-            var evt = events[i];
-            tasks.Add(Task.Run(async () =>
-            {
-                await gate.WaitAsync(ct).ConfigureAwait(false);
-                try
-                {
-                    var r = await ExecuteOneAsync(evt, settings, confirmIrreversible, domainConsent, ct).ConfigureAwait(false);
-                    results[index] = r;
-                    progress?.Report(r);
-                    if (settings.Execution.DelayBetweenEventsMs > 0)
-                        await Task.Delay(settings.Execution.DelayBetweenEventsMs, ct).ConfigureAwait(false);
-                }
-                finally { gate.Release(); }
-            }, ct));
+            if (confirmIrreversible && PowerCycleEvents.IsDeferred(events[i]))
+                deferred.Add(i);
+            else
+                leading.Add(i);
         }
 
-        await Task.WhenAll(tasks).ConfigureAwait(false);
+        var shutdownInstead = deferred.Count > 0 && deferred.All(i => !PowerCycleEvents.PrefersReboot(events[i]));
+        LdaLog.Info(
+            $"Parallel batch: max {maxParallel} concurrent (of {events.Count}), power-cycle deferred={deferred.Count}",
+            "Core",
+            batchId);
+
+        var results = new ExecutionResult[events.Count];
+        await RunSliceAsync(leading, events, results, settings, confirmIrreversible, domainConsent, maxParallel,
+            invokePower: false, shutdownInstead, progress, ct).ConfigureAwait(false);
+        await RunPowerLastAsync(deferred, events, results, settings, confirmIrreversible, domainConsent,
+            shutdownInstead, progress, ct).ConfigureAwait(false);
         _audit.RestoreBatch(batchId);
 
         var batch = new BatchResult
@@ -77,11 +72,79 @@ public sealed class BatchOrchestrator
         return batch;
     }
 
+    private async Task RunPowerLastAsync(
+        IReadOnlyList<int> indexes,
+        IReadOnlyList<CatalogEvent> events,
+        ExecutionResult[] results,
+        LdaSettings settings,
+        bool confirmIrreversible,
+        bool domainConsent,
+        bool shutdownInstead,
+        IProgress<ExecutionResult>? progress,
+        CancellationToken ct)
+    {
+        for (var n = 0; n < indexes.Count; n++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var index = indexes[n];
+            var r = await ExecuteOneAsync(
+                events[index], settings, confirmIrreversible, domainConsent,
+                invokePowerAction: n == indexes.Count - 1,
+                powerActionIsShutdown: shutdownInstead,
+                ct).ConfigureAwait(false);
+            results[index] = r;
+            progress?.Report(r);
+        }
+    }
+
+    private async Task RunSliceAsync(
+        IReadOnlyList<int> indexes,
+        IReadOnlyList<CatalogEvent> events,
+        ExecutionResult[] results,
+        LdaSettings settings,
+        bool confirmIrreversible,
+        bool domainConsent,
+        int maxParallel,
+        bool invokePower,
+        bool shutdownInstead,
+        IProgress<ExecutionResult>? progress,
+        CancellationToken ct)
+    {
+        if (indexes.Count == 0) return;
+        var width = Math.Max(1, Math.Min(maxParallel, indexes.Count));
+        using var gate = new SemaphoreSlim(width, width);
+        var tasks = new List<Task>();
+        for (var n = 0; n < indexes.Count; n++)
+        {
+            var index = indexes[n];
+            var isLastPower = invokePower && n == indexes.Count - 1;
+            tasks.Add(Task.Run(async () =>
+            {
+                await gate.WaitAsync(ct).ConfigureAwait(false);
+                try
+                {
+                    var r = await ExecuteOneAsync(
+                        events[index], settings, confirmIrreversible, domainConsent,
+                        isLastPower, shutdownInstead, ct).ConfigureAwait(false);
+                    results[index] = r;
+                    progress?.Report(r);
+                    if (settings.Execution.DelayBetweenEventsMs > 0)
+                        await Task.Delay(settings.Execution.DelayBetweenEventsMs, ct).ConfigureAwait(false);
+                }
+                finally { gate.Release(); }
+            }, ct));
+        }
+
+        await Task.WhenAll(tasks).ConfigureAwait(false);
+    }
+
     private async Task<ExecutionResult> ExecuteOneAsync(
         CatalogEvent evt,
         LdaSettings settings,
         bool confirmIrreversible,
         bool domainConsent,
+        bool invokePowerAction,
+        bool powerActionIsShutdown,
         CancellationToken ct)
     {
         var executionId = LdaPaths.NewExecutionId();
@@ -145,6 +208,8 @@ public sealed class BatchOrchestrator
                 Marker = executionId,
                 DomainConsent = domainConsent,
                 ConfirmIrreversible = confirmIrreversible,
+                InvokePowerAction = invokePowerAction,
+                PowerActionIsShutdown = powerActionIsShutdown,
                 RegisterRollback = a => _rollback.Register(executionId, a)
             };
 

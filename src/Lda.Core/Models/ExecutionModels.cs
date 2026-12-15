@@ -62,6 +62,9 @@ public sealed class GenerationContext
     public required string Marker { get; init; }
     public bool DomainConsent { get; init; }
     public bool ConfirmIrreversible { get; init; }
+    /// <summary>Only the last deferred reboot/shutdown event in a batch actually calls shutdown.exe.</summary>
+    public bool InvokePowerAction { get; init; }
+    public bool PowerActionIsShutdown { get; init; }
     public required Action<RollbackAction> RegisterRollback { get; init; }
 }
 
