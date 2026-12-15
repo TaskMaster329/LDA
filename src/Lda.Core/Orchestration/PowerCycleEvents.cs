@@ -11,7 +11,8 @@ public static class PowerCycleEvents
         "Microsoft-Windows-Kernel-General:13",
         "User32:1074",
         "EventLog:6005",
-        "EventLog:6006"
+        "EventLog:6006",
+        "Microsoft-Windows-Security-Auditing:4826"
     };
 
     private static readonly HashSet<string> Reboot = new(StringComparer.OrdinalIgnoreCase)
@@ -19,7 +20,8 @@ public static class PowerCycleEvents
         "Microsoft-Windows-Kernel-General:12",
         "Microsoft-Windows-Kernel-General:13",
         "User32:1074",
-        "EventLog:6005"
+        "EventLog:6005",
+        "Microsoft-Windows-Security-Auditing:4826"
     };
 
     public static bool IsDeferred(CatalogEvent evt) => Deferred.Contains(evt.CatalogKey);

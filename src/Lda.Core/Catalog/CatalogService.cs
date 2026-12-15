@@ -116,6 +116,12 @@ public sealed class CatalogService
                 e.RequiresConfirmation = false;
                 e.Limitations = "Отключается или переподключается только чужая сессия. Текущий рабочий стол не переключается.";
                 return;
+            case "Microsoft-Windows-Security-Auditing:4740":
+                e.SupportStatus = "CONDITIONAL";
+                e.RequiresConfirmation = false;
+                e.Limitations = "Блокируется только временная учётная запись, и только если порог блокировки уже включён. Политика домена не меняется.";
+                return;
+            case "Microsoft-Windows-Security-Auditing:4728":
             case "Microsoft-Windows-Security-Auditing:4771":
             case "Microsoft-Windows-Security-Auditing:4741":
             case "Microsoft-Windows-Security-Auditing:4756":
@@ -146,7 +152,7 @@ public sealed class CatalogService
         }
 
         if (e.Provider.Equals("MsiInstaller", StringComparison.OrdinalIgnoreCase)
-            && e.EventId is 1033 or 1034 or 11707 or 11728)
+            && e.EventId is 1033 or 1034 or 1040 or 1042 or 11707 or 11728)
         {
             e.SupportStatus = "SUPPORTED";
             e.RequiresConfirmation = false;

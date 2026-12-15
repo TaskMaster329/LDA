@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using System.Text.Json;
 using Lda.Core.Models;
@@ -74,10 +75,10 @@ public sealed class RollbackManager
         switch (a.Type)
         {
             case "LocalUser":
-                Run("net.exe", $"user \"{a.Target}\" /delete");
+                NetUserDel(null, a.Target);
                 break;
             case "LocalGroup":
-                Run("net.exe", $"localgroup \"{a.Target}\" /delete");
+                NetLocalGroupDel(null, a.Target);
                 break;
             case "File":
                 if (File.Exists(a.Target)) File.Delete(a.Target);
@@ -139,6 +140,20 @@ public sealed class RollbackManager
         if (!file.Contains('\\'))
             psi.FileName = Path.Combine(Environment.SystemDirectory, file);
         using var p = Process.Start(psi);
-        p?.WaitForExit(60_000);
+        if (p == null) return;
+        var stdout = p.StandardOutput.ReadToEndAsync();
+        var stderr = p.StandardError.ReadToEndAsync();
+        if (!p.WaitForExit(20_000))
+        {
+            try { p.Kill(entireProcessTree: true); } catch { /* already exited */ }
+        }
+        _ = stdout.GetAwaiter().GetResult();
+        _ = stderr.GetAwaiter().GetResult();
     }
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetUserDel(string? server, string user);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetLocalGroupDel(string? server, string group);
 }

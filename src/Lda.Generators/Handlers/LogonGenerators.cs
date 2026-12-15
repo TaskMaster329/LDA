@@ -15,7 +15,8 @@ public static class LogonGenerators
         new Manual4647(),
         new Manual4771(),
         new Manual4778(),
-        new Manual4779()
+        new Manual4779(),
+        new SessionLogon21()
     };
 
     private sealed class Logon4624 : SimpleGenerator
@@ -120,5 +121,12 @@ public static class LogonGenerators
                 return Task.FromResult(Skip(detail, "NOT_AVAILABLE"));
             return Task.FromResult(Ok(detail));
         }
+    }
+
+    private sealed class SessionLogon21 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-TerminalServices-LocalSessionManager:21";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default) =>
+            Task.FromResult(Skip("Событие 21 пишется при новом входе в сеанс. Текущий рабочий стол LDA не переключает.", "NOT_AVAILABLE"));
     }
 }

@@ -19,18 +19,104 @@ internal static class NativeHelpers
         return new string(Enumerable.Range(0, len).Select(_ => chars[Random.Shared.Next(chars.Length)]).ToArray());
     }
 
+    /// <summary>Machine name on a member or workgroup. Domain name on a domain controller, where accounts live in AD.</summary>
+    public static string AccountDomain =>
+        IsDomainController()
+            ? (JoinedDomain() ?? Environment.UserDomainName)
+            : Environment.MachineName;
+
     public static (string Name, string Password) CreateLocalUser(GenerationContext ctx, string? name = null)
     {
         name ??= MakeName(ctx.Settings, Random.Shared.Next(10000, 99999).ToString());
+        if (name.Length > 20) name = name[..20];
         var pass = "Lda" + RandomPassword(16) + "a1!";
-        var code = Run("net.exe", $"user \"{name}\" \"{pass}\" /add /y");
-        if (code != 0)
-            throw new InvalidOperationException($"net user /add завершился с кодом {code}");
+        var info = new USER_INFO_1
+        {
+            usri1_name = name,
+            usri1_password = pass,
+            usri1_priv = 1,
+            usri1_home_dir = "",
+            usri1_comment = "LDA",
+            usri1_flags = 0x10201,
+            usri1_script_path = ""
+        };
+        var rc = NetUserAdd(null, 1, ref info, out _);
+        if (rc != 0)
+            throw new InvalidOperationException($"NetUserAdd={rc}");
         ctx.RegisterRollback(new RollbackAction { Type = "LocalUser", Target = name, Marker = ctx.Marker });
         return (name, pass);
     }
 
-    public static void DeleteLocalUser(string name) => Run("net.exe", $"user \"{name}\" /delete");
+    public static void DeleteLocalUser(string name)
+    {
+        var rc = NetUserDel(null, name);
+        if (rc != 0 && rc != 2221)
+            throw new InvalidOperationException($"NetUserDel={rc}");
+    }
+
+    public static void SetUserDisabled(string name, bool disabled)
+    {
+        var flags = ReadUserFlags(name);
+        flags = disabled ? flags | 0x0002u : flags & ~0x0002u;
+        WriteUserFlags(name, flags);
+    }
+
+    public static void SetUserComment(string name, string comment)
+    {
+        var info = new USER_INFO_1007 { usri1007_comment = comment };
+        var rc = NetUserSetInfoComment(null, name, 1007, ref info, out _);
+        if (rc != 0)
+            throw new InvalidOperationException($"NetUserSetInfo comment={rc}");
+    }
+
+    public static void ResetUserPassword(string name, string password)
+    {
+        var info = new USER_INFO_1003 { usri1003_password = password };
+        var rc = NetUserSetInfoPassword(null, name, 1003, ref info, out _);
+        if (rc != 0)
+            throw new InvalidOperationException($"NetUserSetInfo password={rc}");
+    }
+
+    public static void UnlockUser(string name)
+    {
+        WriteUserFlags(name, ReadUserFlags(name) & ~0x0010u);
+    }
+
+    public static uint LockoutThreshold()
+    {
+        var rc = NetUserModalsGet(null, 3, out var buf);
+        if (rc != 0 || buf == IntPtr.Zero)
+            return 0;
+        try
+        {
+            return Marshal.PtrToStructure<USER_MODALS_INFO_3>(buf).usrmod3_lockout_threshold;
+        }
+        finally
+        {
+            NetApiBufferFree(buf);
+        }
+    }
+
+    public static void TouchPrivilegedPolicy()
+    {
+        EnablePrivilege("SeSecurityPrivilege");
+        var attrs = new LSA_OBJECT_ATTRIBUTES { Length = Marshal.SizeOf<LSA_OBJECT_ATTRIBUTES>() };
+        var status = LsaOpenPolicy(IntPtr.Zero, ref attrs, 0x0202, out var handle);
+        if (handle != IntPtr.Zero)
+            LsaClose(handle);
+        if (status != 0 && handle == IntPtr.Zero)
+            throw new InvalidOperationException($"LsaOpenPolicy=0x{status:X}");
+    }
+
+    public static void RunRestartSession()
+    {
+        var key = new StringBuilder(64);
+        var rc = RmStartSession(out var session, 0, key);
+        if (rc != 0)
+            throw new InvalidOperationException($"RmStartSession={rc}");
+        try { RmEndSession(session); }
+        catch { /* end event is best-effort after a successful start */ }
+    }
 
     /// <summary>
     /// Real logon session via CreateProcessWithLogonW. Writes 4624 and, when the process exits, 4634.
@@ -41,7 +127,7 @@ internal static class NativeHelpers
         var cmd = new StringBuilder("cmd.exe /c exit 0", 512);
         var ok = CreateProcessWithLogonW(
             userName,
-            Environment.MachineName,
+            AccountDomain,
             password,
             1, // LOGON_WITH_PROFILE
             null,
@@ -67,7 +153,7 @@ internal static class NativeHelpers
     /// <summary>NTLM credential check against local SAM — event 4776 when Credential Validation is on.</summary>
     public static bool ValidateCredentials(string userName, string password, bool expectFail = false)
     {
-        var ok = LogonUser(userName, Environment.MachineName, password, 3 /* NETWORK */, 0, out var token);
+        var ok = LogonUser(userName, AccountDomain, password, 3 /* NETWORK */, 0, out var token);
         if (ok)
         {
             CloseHandle(token);
@@ -78,7 +164,8 @@ internal static class NativeHelpers
 
     public static void ChangeOwnPassword(string userName, string oldPassword, string newPassword)
     {
-        var rc = NetUserChangePassword(Environment.MachineName, userName, oldPassword, newPassword);
+        var domain = IsDomainController() ? null : Environment.MachineName;
+        var rc = NetUserChangePassword(domain, userName, oldPassword, newPassword);
         if (rc != 0)
             throw new InvalidOperationException($"NetUserChangePassword={rc}");
     }
@@ -94,7 +181,7 @@ internal static class NativeHelpers
 
         var member = new LOCALGROUP_MEMBERS_INFO_3
         {
-            lgrmi3_domainandname = Environment.MachineName + "\\" + userName
+            lgrmi3_domainandname = AccountDomain + "\\" + userName
         };
         var mem = NetLocalGroupAddMembers(null, group, 3, ref member, 1);
         if (mem != 0)
@@ -108,7 +195,7 @@ internal static class NativeHelpers
         if (slash >= 0) group = group[(slash + 1)..];
         var member = new LOCALGROUP_MEMBERS_INFO_3
         {
-            lgrmi3_domainandname = Environment.MachineName + "\\" + userName
+            lgrmi3_domainandname = AccountDomain + "\\" + userName
         };
         var rc = remove
             ? NetLocalGroupDelMembers(null, group, 3, ref member, 1)
@@ -280,7 +367,7 @@ internal static class NativeHelpers
     {
         var psi = new ProcessStartInfo
         {
-            FileName = Path.Combine(Environment.SystemDirectory, file),
+            FileName = ResolveTool(file),
             Arguments = args,
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -490,6 +577,171 @@ internal static class NativeHelpers
         [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPWStr)] string[] strings,
         IntPtr rawData);
 
+    private static string ResolveTool(string file)
+    {
+        if (file.Equals("powershell.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            var ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+            if (File.Exists(ps)) return ps;
+        }
+        if (Path.IsPathRooted(file)) return file;
+        var full = Path.Combine(Environment.SystemDirectory, file);
+        return File.Exists(full) ? full : file;
+    }
+
+    private static uint ReadUserFlags(string name)
+    {
+        var rc = NetUserGetInfo(null, name, 1, out var buf);
+        if (rc != 0 || buf == IntPtr.Zero)
+            throw new InvalidOperationException($"NetUserGetInfo={rc}");
+        try
+        {
+            return Marshal.PtrToStructure<USER_INFO_1>(buf).usri1_flags;
+        }
+        finally
+        {
+            NetApiBufferFree(buf);
+        }
+    }
+
+    private static void WriteUserFlags(string name, uint flags)
+    {
+        var info = new USER_INFO_1008 { usri1008_flags = flags };
+        var rc = NetUserSetInfoFlags(null, name, 1008, ref info, out _);
+        if (rc != 0)
+            throw new InvalidOperationException($"NetUserSetInfo flags={rc}");
+    }
+
+    private static void EnablePrivilege(string privilege)
+    {
+        if (!OpenProcessToken(Process.GetCurrentProcess().Handle, 0x28, out var token))
+            throw new InvalidOperationException($"OpenProcessToken: {Marshal.GetLastWin32Error()}");
+        try
+        {
+            if (!LookupPrivilegeValue(null, privilege, out var luid))
+                throw new InvalidOperationException($"LookupPrivilegeValue {privilege}: {Marshal.GetLastWin32Error()}");
+            var tp = new TOKEN_PRIVILEGES
+            {
+                Count = 1,
+                Luid = luid,
+                Attr = 0x2
+            };
+            if (!AdjustTokenPrivileges(token, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero))
+                throw new InvalidOperationException($"AdjustTokenPrivileges: {Marshal.GetLastWin32Error()}");
+        }
+        finally
+        {
+            CloseHandle(token);
+        }
+    }
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetUserAdd(string? server, int level, ref USER_INFO_1 buf, out int parm);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetUserDel(string? server, string user);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetUserGetInfo(string? server, string user, int level, out IntPtr buf);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "NetUserSetInfo")]
+    private static extern int NetUserSetInfoFlags(string? server, string user, int level, ref USER_INFO_1008 buf, out int parm);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "NetUserSetInfo")]
+    private static extern int NetUserSetInfoComment(string? server, string user, int level, ref USER_INFO_1007 buf, out int parm);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "NetUserSetInfo")]
+    private static extern int NetUserSetInfoPassword(string? server, string user, int level, ref USER_INFO_1003 buf, out int parm);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetUserModalsGet(string? server, int level, out IntPtr buf);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool LookupPrivilegeValue(string? system, string name, out LUID luid);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TOKEN_PRIVILEGES state, int len, IntPtr prev, IntPtr retLen);
+
+    [DllImport("advapi32.dll")]
+    private static extern uint LsaOpenPolicy(IntPtr system, ref LSA_OBJECT_ATTRIBUTES attributes, uint access, out IntPtr handle);
+
+    [DllImport("advapi32.dll")]
+    private static extern uint LsaClose(IntPtr handle);
+
+    [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
+    private static extern int RmStartSession(out uint session, uint reserved, StringBuilder sessionKey);
+
+    [DllImport("rstrtmgr.dll")]
+    private static extern int RmEndSession(uint session);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct USER_INFO_1
+    {
+        public string usri1_name;
+        public string usri1_password;
+        public uint usri1_password_age;
+        public uint usri1_priv;
+        public string usri1_home_dir;
+        public string usri1_comment;
+        public uint usri1_flags;
+        public string usri1_script_path;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct USER_INFO_1008
+    {
+        public uint usri1008_flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct USER_INFO_1007
+    {
+        public string usri1007_comment;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct USER_INFO_1003
+    {
+        public string usri1003_password;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct USER_MODALS_INFO_3
+    {
+        public uint usrmod3_lockout_duration;
+        public uint usrmod3_lockout_observation_window;
+        public uint usrmod3_lockout_threshold;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LUID
+    {
+        public uint Low;
+        public int High;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TOKEN_PRIVILEGES
+    {
+        public uint Count;
+        public LUID Luid;
+        public uint Attr;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LSA_OBJECT_ATTRIBUTES
+    {
+        public int Length;
+        public IntPtr RootDirectory;
+        public IntPtr ObjectName;
+        public uint Attributes;
+        public IntPtr SecurityDescriptor;
+        public IntPtr SecurityQualityOfService;
+    }
+
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int NetGetJoinInformation(string? server, out IntPtr name, out int status);
 
@@ -497,7 +749,7 @@ internal static class NativeHelpers
     private static extern int NetApiBufferFree(IntPtr buffer);
 
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
-    private static extern int NetUserChangePassword(string domain, string user, string oldPassword, string newPassword);
+    private static extern int NetUserChangePassword(string? domain, string user, string oldPassword, string newPassword);
 
     [DllImport("wtsapi32.dll", SetLastError = true)]
     private static extern bool WTSEnumerateSessions(IntPtr server, int reserved, int version, out IntPtr sessionInfo, out int count);

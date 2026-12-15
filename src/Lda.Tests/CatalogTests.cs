@@ -44,6 +44,10 @@ public class CatalogTests
         Assert.Contains(gens, g => g.CatalogKey == "EventLog:6008");
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:6145");
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Sysmon:18");
+        Assert.Contains(gens, g => g.CatalogKey == "MsiInstaller:1042");
+        Assert.Contains(gens, g => g.CatalogKey == "Service Control Manager:7001");
+        Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:5447");
+        Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:4674");
         Assert.True(gens.Count >= 30, $"Expected many generators, got {gens.Count}");
     }
 

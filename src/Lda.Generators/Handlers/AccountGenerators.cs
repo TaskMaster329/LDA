@@ -16,7 +16,9 @@ public static class AccountGenerators
         new ResetPassword4724(),
         new GroupMember4732(),
         new ComputerAccount4741(),
-        new UniversalGroup4756()
+        new UniversalGroup4756(),
+        new GlobalGroup4728(),
+        new Lockout4740()
     };
 
     private sealed class CreateUser4720 : SimpleGenerator
@@ -35,8 +37,8 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.Run("net.exe", $"user \"{name}\" /active:no");
-            NativeHelpers.Run("net.exe", $"user \"{name}\" /active:yes");
+            NativeHelpers.SetUserDisabled(name, true);
+            NativeHelpers.SetUserDisabled(name, false);
             return Task.FromResult(Ok($"Enabled user {name}", name));
         }
     }
@@ -47,7 +49,7 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.Run("net.exe", $"user \"{name}\" /active:no");
+            NativeHelpers.SetUserDisabled(name, true);
             return Task.FromResult(Ok($"Disabled user {name}", name));
         }
     }
@@ -57,10 +59,8 @@ public static class AccountGenerators
         public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4726";
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
-            var name = NativeHelpers.MakeName(context.Settings, "del" + Random.Shared.Next(1000, 9999));
-            var pass = NativeHelpers.RandomPassword();
-            NativeHelpers.Run("net.exe", $"user \"{name}\" \"{pass}\" /add");
-            NativeHelpers.Run("net.exe", $"user \"{name}\" /delete");
+            var (name, _) = NativeHelpers.CreateLocalUser(context);
+            NativeHelpers.DeleteLocalUser(name);
             return Task.FromResult(Ok($"Deleted user {name}", name));
         }
     }
@@ -71,7 +71,7 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.Run("net.exe", $"user \"{name}\" /comment:\"LDA test\"");
+            NativeHelpers.SetUserComment(name, "LDA test");
             return Task.FromResult(Ok($"Changed user {name}", name));
         }
     }
@@ -93,8 +93,7 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            var next = NativeHelpers.RandomPassword();
-            NativeHelpers.Run("net.exe", $"user \"{name}\" \"{next}\"");
+            NativeHelpers.ResetUserPassword(name, NativeHelpers.RandomPassword());
             return Task.FromResult(Ok($"Password reset {name}", name));
         }
     }
@@ -179,6 +178,71 @@ public static class AccountGenerators
             if (code != 0)
                 throw new InvalidOperationException($"Универсальная группа={code}");
             return Task.FromResult(Ok($"Universal group {name} member {member}", name));
+        }
+    }
+
+    private sealed class GlobalGroup4728 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4728";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (!NativeHelpers.IsDomainController())
+                return Task.FromResult(Skip("4728 пишет только контроллер домена. Запись в Security не подделывается.", "DOMAIN_REQUIRED"));
+
+            var (member, _) = NativeHelpers.CreateLocalUser(context);
+            var name = "LDAG" + Random.Shared.Next(100000, 999999);
+            var script = $$"""
+                $ErrorActionPreference = 'Stop'
+                $root = [ADSI]'LDAP://RootDSE'
+                $nc = [string]$root.defaultNamingContext
+                $users = [ADSI]"LDAP://CN=Users,$nc"
+                $created = $false
+                try {
+                    $g = $users.Create('group', 'CN={{name}}')
+                    $g.Put('sAMAccountName', '{{name}}')
+                    $g.Put('groupType', [int]-2147483646)
+                    $g.SetInfo()
+                    $created = $true
+                    $search = New-Object DirectoryServices.DirectorySearcher
+                    $search.Filter = '(&(objectCategory=person)(objectClass=user)(sAMAccountName={{member}}))'
+                    $found = $search.FindOne()
+                    if (-not $found) { throw 'member not found' }
+                    $dn = [string]$found.Properties['distinguishedname'][0]
+                    $g.PutEx(3, 'member', @($dn))
+                    $g.SetInfo()
+                } finally {
+                    if ($created) { $users.Delete('group', 'CN={{name}}') }
+                }
+                """;
+            var code = NativeHelpers.RunPowerShell(script);
+            if (code != 0)
+                throw new InvalidOperationException($"Глобальная группа={code}");
+            return Task.FromResult(Ok($"Global group {name} member {member}", name));
+        }
+    }
+
+    private sealed class Lockout4740 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4740";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            var threshold = NativeHelpers.LockoutThreshold();
+            if (threshold == 0)
+                return Task.FromResult(Skip("Порог блокировки равен 0. Доменную политику блокировки LDA не меняет.", "NOT_AVAILABLE"));
+            if (threshold > 20)
+                return Task.FromResult(Skip($"Порог блокировки {threshold}. Столько неуспешных входов подряд LDA не делает.", "NOT_AVAILABLE"));
+
+            var (name, _) = NativeHelpers.CreateLocalUser(context);
+            try
+            {
+                for (var i = 0; i < threshold; i++)
+                    NativeHelpers.ValidateCredentials(name, "Wrong!Lockout1", expectFail: true);
+            }
+            finally
+            {
+                try { NativeHelpers.UnlockUser(name); } catch { /* account may already be gone */ }
+            }
+            return Task.FromResult(Ok($"Lockout after {threshold} failures for {name}", name));
         }
     }
 }

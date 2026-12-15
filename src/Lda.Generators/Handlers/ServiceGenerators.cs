@@ -17,7 +17,8 @@ public static class ServiceGenerators
         new SvcHang7011(),
         new SvcErr7023(),
         new SvcRecover7031(),
-        new SvcCrash7034()
+        new SvcCrash7034(),
+        new SvcDepend7001()
     };
 
     private sealed class SvcInstall7045 : SimpleGenerator
@@ -174,6 +175,22 @@ public static class ServiceGenerators
             NativeHelpers.KillServiceProcess(name);
             Thread.Sleep(1500);
             return Task.FromResult(Ok($"Service process killed {name}", name));
+        }
+    }
+
+    private sealed class SvcDepend7001 : SimpleGenerator
+    {
+        public override string CatalogKey => "Service Control Manager:7001";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            var parent = NativeHelpers.MakeName(context.Settings, "Dep" + Random.Shared.Next(1000, 9999)).Replace("_", "");
+            if (parent.Length > 20) parent = parent[..20];
+            NativeHelpers.Run("sc.exe", $"create \"{parent}\" binPath= \"C:\\Windows\\System32\\missing_lda.exe\" start= demand");
+            context.RegisterRollback(new RollbackAction { Type = "Service", Target = parent, Marker = context.Marker });
+            var child = NativeHelpers.CreateService(context, binPath: NativeHelpers.FindSvcExe());
+            NativeHelpers.Run("sc.exe", $"config \"{child}\" depend= {parent}");
+            NativeHelpers.Run("sc.exe", $"start \"{child}\"");
+            return Task.FromResult(Ok($"Dependent service {child} on failed {parent}", child));
         }
     }
 

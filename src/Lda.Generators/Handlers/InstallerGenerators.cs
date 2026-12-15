@@ -10,7 +10,9 @@ public static class InstallerGenerators
         new Msi1033(),
         new Msi11707(),
         new Msi11728(),
-        new Msi1034()
+        new Msi1034(),
+        new Msi1040(),
+        new Msi1042()
     };
 
     private sealed class Msi1033 : SimpleGenerator
@@ -51,6 +53,26 @@ public static class InstallerGenerators
         {
             MsiLab.Remove();
             return Task.FromResult(Ok("Пакет LDA Lab удалён", MsiLab.ProductCode));
+        }
+    }
+
+    private sealed class Msi1040 : SimpleGenerator
+    {
+        public override string CatalogKey => "MsiInstaller:1040";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            MsiLab.InstallFresh(context, registerRollback: true);
+            return Task.FromResult(Ok("Начата транзакция Windows Installer", MsiLab.ProductCode));
+        }
+    }
+
+    private sealed class Msi1042 : SimpleGenerator
+    {
+        public override string CatalogKey => "MsiInstaller:1042";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            MsiLab.InstallFresh(context, registerRollback: true);
+            return Task.FromResult(Ok("Завершена транзакция Windows Installer", MsiLab.ProductCode));
         }
     }
 }

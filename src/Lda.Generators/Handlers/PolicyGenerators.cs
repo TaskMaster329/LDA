@@ -40,7 +40,7 @@ public static class PolicyGenerators
             if (cap == null || (cap.ValueCount == 0 && cap.SubKeyCount == 0))
                 return Task.FromResult(Skip("На компьютере нет Central Access Policy", "NOT_AVAILABLE"));
 
-            var code = NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 90_000);
+            var code = NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 180_000);
             if (code != 0)
                 throw new InvalidOperationException($"gpupdate={code}");
             return Task.FromResult(Ok("Обновление групповой политики для Central Access Policy"));
@@ -52,7 +52,7 @@ public static class PolicyGenerators
         public override string CatalogKey => "Microsoft-Windows-Security-Auditing:6144";
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
-            var code = NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 90_000);
+            var code = NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 180_000);
             if (code != 0)
                 throw new InvalidOperationException($"gpupdate={code}");
             return Task.FromResult(Ok("gpupdate /force /target:computer"));
@@ -99,7 +99,7 @@ public static class PolicyGenerators
                 text += "SeDenyNetworkLogonRight = LDA_NoSuchAccount_6145\r\n";
                 File.WriteAllText(gpt, text, System.Text.Encoding.Unicode);
                 NativeHelpers.Run("auditpol.exe", "/set /subcategory:{0CCE9234-69AE-11D9-BED3-505054503030} /success:enable /failure:enable");
-                NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 90_000);
+                NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 180_000);
             }
             finally
             {

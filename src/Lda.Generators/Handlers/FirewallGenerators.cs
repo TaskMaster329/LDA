@@ -14,7 +14,9 @@ public static class FirewallGenerators
         new FwSetting4950(),
         new FwProfile4956(),
         new FwNotApplied4957(),
-        new FwUnconfigured4958()
+        new FwUnconfigured4958(),
+        new FwFilter5447(),
+        new FwGpo4954()
     };
 
     private sealed class FwAdd4946 : SimpleGenerator
@@ -111,10 +113,11 @@ public static class FirewallGenerators
         {
             const string script = """
                 $ErrorActionPreference = 'Stop'
-                $p = Get-NetConnectionProfile | Select-Object -First 1
-                if (-not $p) { exit 2 }
+                $all = @(Get-NetConnectionProfile)
+                if ($all.Count -eq 0) { exit 2 }
+                $p = $all | Where-Object { [string]$_.NetworkCategory -ne 'DomainAuthenticated' } | Select-Object -First 1
+                if (-not $p) { exit 3 }
                 $old = [string]$p.NetworkCategory
-                if ($old -eq 'DomainAuthenticated') { exit 3 }
                 $next = if ($old -eq 'Private') { 'Public' } else { 'Private' }
                 $changed = $false
                 try {
@@ -194,6 +197,34 @@ public static class FirewallGenerators
             rule.InterfaceNames = new[] { "LDA-NoSuchNic" };
             dynamic policy = Activator.CreateInstance(policyType)!;
             policy.Rules.Add(rule);
+        }
+    }
+
+    private sealed class FwFilter5447 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:5447";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            NativeHelpers.Run("auditpol.exe", "/set /subcategory:{0CCE9233-69AE-11D9-BED3-505054503030} /success:enable /failure:enable");
+            var name = NativeHelpers.CreateFirewallRule(context);
+            var code = NativeHelpers.Run("netsh.exe", $"advfirewall firewall set rule name=\"{name}\" new localport=65527");
+            if (code != 0)
+                throw new InvalidOperationException($"netsh set rule={code}");
+            return Task.FromResult(Ok($"WFP filter changed {name}", name));
+        }
+    }
+
+    private sealed class FwGpo4954 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4954";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (NativeHelpers.JoinedDomain() == null)
+                return Task.FromResult(Skip("4954 появляется при применении доменной политики брандмауэра", "DOMAIN_REQUIRED"));
+            var code = NativeHelpers.Run("gpupdate.exe", "/force /target:computer", 180_000);
+            if (code != 0)
+                throw new InvalidOperationException($"gpupdate={code}");
+            return Task.FromResult(Ok("gpupdate /force для политики брандмауэра"));
         }
     }
 }

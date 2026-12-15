@@ -13,7 +13,8 @@ public static class SystemPowerGenerators
         new WindowsShuttingDown4609(),
         new EventLogStopped6006(),
         new EventLogStarted6005(),
-        new UnexpectedShutdown6008()
+        new UnexpectedShutdown6008(),
+        new BootConfig4826()
     };
 
     private sealed class Shutdown13 : SimpleGenerator
@@ -66,6 +67,13 @@ public static class SystemPowerGenerators
             NativeHelpers.WriteUnexpectedShutdown();
             return Task.FromResult(Ok("Событие 6008 записано без отключения питания"));
         }
+    }
+
+    private sealed class BootConfig4826 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4826";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default) =>
+            Task.FromResult(ScheduleReboot(context, "4826 пишется при следующей загрузке, когда читается BCD"));
     }
 
     private static GeneratorResult ScheduleReboot(GenerationContext context, string when)
