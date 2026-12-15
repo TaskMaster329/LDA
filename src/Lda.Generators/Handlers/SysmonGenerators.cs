@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO.Pipes;
 using Lda.Core.Models;
 using Lda.Generators.Helpers;
 
@@ -21,6 +22,18 @@ public static class SysmonGenerators
         {
             if (!NativeHelpers.SysmonPresent())
                 return Task.FromResult(Skip("Sysmon не установлен", "NOT_AVAILABLE"));
+
+            if (_id is 17 or 18)
+            {
+                var pipe = "LDA" + context.Marker.Replace("-", "");
+                using var server = new NamedPipeServerStream(pipe, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                using var client = new NamedPipeClientStream(".", pipe, PipeDirection.InOut, PipeOptions.Asynchronous);
+                var accept = server.WaitForConnectionAsync(ct);
+                client.Connect(8000);
+                accept.GetAwaiter().GetResult();
+                client.WriteByte(0x4C);
+                return Task.FromResult(Ok($"Named pipe {pipe}"));
+            }
 
             // Trigger common Sysmon-visible activity
             var marker = Path.Combine(context.StateDir, $"sysmon_{_id}_{context.Marker}.txt");

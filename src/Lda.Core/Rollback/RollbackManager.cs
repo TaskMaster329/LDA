@@ -101,6 +101,10 @@ public sealed class RollbackManager
             case "FirewallRule":
                 Run("netsh.exe", $"advfirewall firewall delete rule name=\"{a.Target}\"");
                 break;
+            case "FirewallPolicy":
+                if (File.Exists(a.Target))
+                    Run("netsh.exe", $"advfirewall import \"{a.Target}\"");
+                break;
             case "Msi":
                 var spec = a.Target.StartsWith('{') ? a.Target : $"\"{a.Target}\"";
                 Run("msiexec.exe", $"/x {spec} /qn /norestart");

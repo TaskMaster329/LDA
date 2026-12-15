@@ -27,6 +27,7 @@ public sealed class AuditManager
         ["Security Group Management"] = "{0CCE9237-69AE-11D9-BED3-505054503030}",
         ["Credential Validation"] = "{0CCE923F-69AE-11D9-BED3-505054503030}",
         ["Kerberos Authentication Service"] = "{0CCE9242-69AE-11D9-BED3-505054503030}",
+        ["Other Logon/Logoff Events"] = "{0CCE921C-69AE-11D9-BED3-505054503030}",
     };
 
     private static readonly Dictionary<string, string> CategoryGuids = new(StringComparer.OrdinalIgnoreCase)
@@ -51,6 +52,7 @@ public sealed class AuditManager
         ["Security Group Management"] = "{6997984E-797A-11D9-BED3-505054503030}",
         ["Credential Validation"] = "{69979850-797A-11D9-BED3-505054503030}",
         ["Kerberos Authentication Service"] = "{69979850-797A-11D9-BED3-505054503030}",
+        ["Other Logon/Logoff Events"] = "{69979849-797A-11D9-BED3-505054503030}",
     };
 
     private readonly HashSet<string> _enabledCache = new(StringComparer.OrdinalIgnoreCase);
@@ -83,10 +85,12 @@ public sealed class AuditManager
             foreach (var item in arr.EnumerateArray())
             {
                 var guid = item.TryGetProperty("Guid", out var g) ? g.GetString() : null;
-                var setting = item.TryGetProperty("Setting", out var s) ? s.GetString() : "Unknown";
                 if (string.IsNullOrEmpty(guid)) continue;
-                var success = setting is not null && (setting.Contains("Success", StringComparison.OrdinalIgnoreCase) || setting.Contains("Успех"));
-                RunAuditPol($"/set /subcategory:{guid} /success:{(success ? "enable" : "disable")} /failure:disable");
+                var setting = item.TryGetProperty("Setting", out var s) ? s.GetString() : null;
+                var success = item.TryGetProperty("Success", out var successEl) && successEl.ValueKind == JsonValueKind.True
+                    || (setting is not null && (setting.Contains("Success", StringComparison.OrdinalIgnoreCase) || setting.Contains("Успех")));
+                var failure = item.TryGetProperty("Failure", out var failureEl) && failureEl.ValueKind == JsonValueKind.True;
+                RunAuditPol($"/set /subcategory:{guid} /success:{(success ? "enable" : "disable")} /failure:{(failure ? "enable" : "disable")}");
             }
             _enabledCache.Clear();
             LdaLog.Info("Batch audit policy restored", "Audit", batchId);
@@ -108,9 +112,9 @@ public sealed class AuditManager
             if (CategoryGuids.TryGetValue(subcategory, out var cat))
             {
                 if (_enabledCache.Add("CAT:" + cat))
-                    RunAuditPol($"/set /category:{cat} /success:enable");
+                    RunAuditPol($"/set /category:{cat} /success:enable /failure:enable");
             }
-            RunAuditPol($"/set /subcategory:{guid} /success:enable");
+            RunAuditPol($"/set /subcategory:{guid} /success:enable /failure:enable");
             LdaLog.Info($"Audit enabled: {subcategory} via {guid}", "Audit");
         }
     }
@@ -122,12 +126,13 @@ public sealed class AuditManager
         {
             var guid = SubcategoryGuids.TryGetValue(s, out var g) ? g : s;
             var output = RunAuditPol($"/get /subcategory:{guid}");
-            var setting = output.Contains("Success", StringComparison.OrdinalIgnoreCase) || output.Contains("Успех")
-                ? "Success"
-                : output.Contains("No Auditing", StringComparison.OrdinalIgnoreCase) || output.Contains("Нет")
-                    ? "No Auditing"
-                    : "Unknown";
-            items.Add(new { Subcategory = s, Guid = guid, Setting = setting });
+            var success = output.Contains("Success", StringComparison.OrdinalIgnoreCase) || output.Contains("Успех", StringComparison.OrdinalIgnoreCase);
+            var failure = output.Contains("Failure", StringComparison.OrdinalIgnoreCase) || output.Contains("Отказ", StringComparison.OrdinalIgnoreCase);
+            var setting = success && failure ? "Success and Failure"
+                : success ? "Success"
+                : failure ? "Failure"
+                : "No Auditing";
+            items.Add(new { Subcategory = s, Guid = guid, Setting = setting, Success = success, Failure = failure });
         }
         var payload = new { CapturedAt = DateTimeOffset.Now.ToString("o"), ExecutionId = batchId, Subcategories = items };
         var path = Path.Combine(LdaPaths.ExecutionStateDir(batchId), "audit-snapshot.json");

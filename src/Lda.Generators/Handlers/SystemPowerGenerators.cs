@@ -12,7 +12,8 @@ public static class SystemPowerGenerators
         new ShutdownInitiated1074(),
         new WindowsShuttingDown4609(),
         new EventLogStopped6006(),
-        new EventLogStarted6005()
+        new EventLogStarted6005(),
+        new UnexpectedShutdown6008()
     };
 
     private sealed class Shutdown13 : SimpleGenerator
@@ -55,6 +56,16 @@ public static class SystemPowerGenerators
         public override string CatalogKey => "EventLog:6005";
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default) =>
             Task.FromResult(ScheduleReboot(context, "6005 пишется после следующего старта журнала"));
+    }
+
+    private sealed class UnexpectedShutdown6008 : SimpleGenerator
+    {
+        public override string CatalogKey => "EventLog:6008";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            NativeHelpers.WriteUnexpectedShutdown();
+            return Task.FromResult(Ok("Событие 6008 записано без отключения питания"));
+        }
     }
 
     private static GeneratorResult ScheduleReboot(GenerationContext context, string when)

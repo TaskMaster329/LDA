@@ -22,6 +22,11 @@ public class CatalogTests
         Assert.True(events.Count >= 50, $"Expected many events, got {events.Count}");
         Assert.Contains(events, e => e.CatalogKey == "Microsoft-Windows-Security-Auditing:4688");
         Assert.Contains(events, e => e.CatalogKey == "Microsoft-Windows-Security-Auditing:4720");
+        var shutdown = events.Single(e => e.CatalogKey == "EventLog:6008");
+        Assert.Equal("SUPPORTED", shutdown.SupportStatus);
+        Assert.False(shutdown.RequiresConfirmation);
+        var pipe = events.Single(e => e.CatalogKey == "Service Control Manager:7009");
+        Assert.Equal("SUPPORTED", pipe.SupportStatus);
     }
 
     [Fact]
@@ -33,6 +38,12 @@ public class CatalogTests
         Assert.Contains(gens, g => g.CatalogKey == "MsiInstaller:1033");
         Assert.Contains(gens, g => g.CatalogKey == "MsiInstaller:11728");
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Kernel-General:13");
+        Assert.Contains(gens, g => g.CatalogKey == "Service Control Manager:7009");
+        Assert.Contains(gens, g => g.CatalogKey == "Service Control Manager:7011");
+        Assert.Contains(gens, g => g.CatalogKey == "Service Control Manager:7034");
+        Assert.Contains(gens, g => g.CatalogKey == "EventLog:6008");
+        Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:6145");
+        Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Sysmon:18");
         Assert.True(gens.Count >= 30, $"Expected many generators, got {gens.Count}");
     }
 

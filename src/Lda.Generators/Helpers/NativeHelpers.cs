@@ -127,13 +127,24 @@ internal static class NativeHelpers
             Path.Combine(AppContext.BaseDirectory, "svc", "Lda.Svc.exe"),
             Path.Combine(AppContext.BaseDirectory, "Lda.Svc.exe"),
             Path.Combine(Lda.Core.LdaPaths.Root, "publish", "svc", "Lda.Svc.exe"),
+            Path.Combine(Lda.Core.LdaPaths.Root, "src", "Lda.Svc", "bin", "Release", "net8.0-windows", "Lda.Svc.exe"),
             Path.Combine(Lda.Core.LdaPaths.Root, "src", "Lda.Svc", "bin", "Release", "net8.0-windows", "win-x64", "Lda.Svc.exe")
         };
+        string? best = null;
+        var bestTime = DateTime.MinValue;
         foreach (var n in names)
         {
-            if (File.Exists(n)) return n;
+            if (!File.Exists(n)) continue;
+            var t = File.GetLastWriteTimeUtc(n);
+            if (best == null || t >= bestTime)
+            {
+                best = n;
+                bestTime = t;
+            }
         }
-        throw new FileNotFoundException("Lda.Svc.exe не найден рядом с LDA.exe");
+        if (best == null)
+            throw new FileNotFoundException("Lda.Svc.exe не найден рядом с LDA.exe");
+        return best;
     }
 
     public static string CreateScheduledTask(GenerationContext ctx, string? name = null)
@@ -144,13 +155,13 @@ internal static class NativeHelpers
         return name;
     }
 
-    public static string CreateService(GenerationContext ctx, string? name = null, string? binPath = null)
+    public static string CreateService(GenerationContext ctx, string? name = null, string? binPath = null, string? extraArgs = null)
     {
         name ??= MakeName(ctx.Settings, "Svc" + Random.Shared.Next(1000, 9999)).Replace("_", "");
         if (name.Length > 20) name = name[..20];
         var bin = binPath ?? ctx.Settings.TestObjects.ServiceBinPath;
         var image = bin.EndsWith("Lda.Svc.exe", StringComparison.OrdinalIgnoreCase)
-            ? $"\\\"{bin}\\\" {name}"
+            ? $"\\\"{bin}\\\" {name}" + (string.IsNullOrWhiteSpace(extraArgs) ? "" : " " + extraArgs)
             : bin;
         var code = Run("sc.exe", $"create \"{name}\" binPath= \"{image}\" start= demand");
         if (code != 0)
@@ -239,7 +250,33 @@ internal static class NativeHelpers
         catch { return false; }
     }
 
-    public static int Run(string file, string args)
+    public static int Run(string file, string args, int timeoutMs = 60_000)
+    {
+        var (code, _, _) = Execute(file, args, timeoutMs);
+        return code;
+    }
+
+    public static string Capture(string file, string args, int timeoutMs = 30_000)
+    {
+        var (_, stdout, stderr) = Execute(file, args, timeoutMs);
+        return (stdout + "\n" + stderr).Trim();
+    }
+
+    public static int RunPowerShell(string script, int timeoutMs = 90_000)
+    {
+        var path = Path.Combine(Path.GetTempPath(), "lda-" + Guid.NewGuid().ToString("N") + ".ps1");
+        File.WriteAllText(path, script, Encoding.UTF8);
+        try
+        {
+            return Run("powershell.exe", $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{path}\"", timeoutMs);
+        }
+        finally
+        {
+            try { File.Delete(path); } catch { /* temp script */ }
+        }
+    }
+
+    private static (int Code, string Stdout, string Stderr) Execute(string file, string args, int timeoutMs)
     {
         var psi = new ProcessStartInfo
         {
@@ -251,8 +288,177 @@ internal static class NativeHelpers
             CreateNoWindow = true
         };
         using var p = Process.Start(psi) ?? throw new InvalidOperationException($"Cannot start {file}");
-        p.WaitForExit(60_000);
-        return p.ExitCode;
+        var stdout = p.StandardOutput.ReadToEndAsync();
+        var stderr = p.StandardError.ReadToEndAsync();
+        if (!p.WaitForExit(timeoutMs))
+        {
+            try { p.Kill(entireProcessTree: true); } catch { /* already exited */ }
+            throw new System.TimeoutException($"{file} не завершился за {timeoutMs / 1000} с");
+        }
+        return (p.ExitCode, stdout.GetAwaiter().GetResult(), stderr.GetAwaiter().GetResult());
+    }
+
+    public static IDisposable ShortenPipeTimeout(int milliseconds) => new PipeTimeoutScope(milliseconds);
+
+    public static int QueryServicePid(string name)
+    {
+        var text = Capture("sc.exe", $"queryex \"{name}\"");
+        foreach (var line in text.Split('\n'))
+        {
+            var t = line.Trim();
+            if (!t.Contains("PID", StringComparison.OrdinalIgnoreCase) &&
+                !t.Contains("процесс", StringComparison.OrdinalIgnoreCase))
+                continue;
+            var parts = t.Split(':');
+            if (parts.Length >= 2 && int.TryParse(parts[^1].Trim(), out var pid))
+                return pid;
+        }
+        return 0;
+    }
+
+    public static void KillServiceProcess(string name)
+    {
+        var pid = QueryServicePid(name);
+        if (pid <= 4)
+            throw new InvalidOperationException($"Не найден процесс службы {name}");
+        using var proc = Process.GetProcessById(pid);
+        proc.Kill(entireProcessTree: true);
+        proc.WaitForExit(10_000);
+    }
+
+    public static void WriteUnexpectedShutdown()
+    {
+        var handle = RegisterEventSource(null, "EventLog");
+        if (handle == IntPtr.Zero)
+            throw new InvalidOperationException($"RegisterEventSource EventLog: {Marshal.GetLastWin32Error()}");
+        try
+        {
+            var now = DateTime.Now;
+            var inserts = new[] { now.ToString("HH:mm:ss"), now.ToString("dd.MM.yyyy") };
+            if (!ReportEvent(handle, 1, 0, 6008, IntPtr.Zero, 2, 0, inserts, IntPtr.Zero))
+                throw new InvalidOperationException($"ReportEvent 6008: {Marshal.GetLastWin32Error()}");
+        }
+        finally
+        {
+            DeregisterEventSource(handle);
+        }
+    }
+
+    public static bool IsDomainController()
+    {
+        using var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\ProductOptions");
+        return string.Equals(key?.GetValue("ProductType") as string, "LanmanNT", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string? JoinedDomain()
+    {
+        if (NetGetJoinInformation(null, out var buf, out var status) != 0 || buf == IntPtr.Zero)
+            return null;
+        try
+        {
+            return status == 3 ? Marshal.PtrToStringUni(buf) : null;
+        }
+        finally
+        {
+            NetApiBufferFree(buf);
+        }
+    }
+
+    public static void FailKerberosPreAuth(string domain, string user)
+    {
+        var ok = LogonUser(user, domain, "Wrong!Kerberos1", 3, 3, out var token);
+        if (ok && token != IntPtr.Zero)
+            CloseHandle(token);
+    }
+
+    public static bool TryDisconnectForeignSession(out string detail)
+    {
+        var current = CurrentSessionId();
+        foreach (var s in EnumerateSessions())
+        {
+            if (s.Id == 0 || s.Id == current || s.State != 0) continue;
+            if (!WTSDisconnectSession(IntPtr.Zero, s.Id, true))
+            {
+                detail = $"WTSDisconnectSession {s.Id}: {Marshal.GetLastWin32Error()}";
+                return false;
+            }
+            detail = $"Отключена чужая сессия {s.Id} ({s.Name})";
+            return true;
+        }
+        detail = "Нет чужой активной сессии. Текущий рабочий стол не отключается.";
+        return false;
+    }
+
+    public static bool TryReconnectForeignSession(out string detail)
+    {
+        var current = CurrentSessionId();
+        var console = WTSGetActiveConsoleSessionId();
+        if (current == console)
+        {
+            detail = "Переподключение чужой сессии на консоль переключило бы этот рабочий стол.";
+            return false;
+        }
+        foreach (var s in EnumerateSessions())
+        {
+            if (s.Id == 0 || s.Id == current || s.State != 4) continue;
+            if (!WTSConnectSession(IntPtr.Zero, s.Id, console, null, true))
+            {
+                detail = $"WTSConnectSession {s.Id}: {Marshal.GetLastWin32Error()}";
+                return false;
+            }
+            detail = $"Чужая сессия {s.Id} подключена к консоли";
+            return true;
+        }
+        detail = "Нет отключённой чужой сессии.";
+        return false;
+    }
+
+    private static int CurrentSessionId() =>
+        ProcessIdToSessionId((uint)Environment.ProcessId, out var id) ? (int)id : -1;
+
+    private static List<(int Id, int State, string Name)> EnumerateSessions()
+    {
+        var list = new List<(int, int, string)>();
+        if (!WTSEnumerateSessions(IntPtr.Zero, 0, 1, out var ptr, out var count) || ptr == IntPtr.Zero)
+            return list;
+        try
+        {
+            var size = Marshal.SizeOf<WTS_SESSION_INFO>();
+            for (var i = 0; i < count; i++)
+            {
+                var info = Marshal.PtrToStructure<WTS_SESSION_INFO>(ptr + i * size);
+                var name = info.WinStationName == IntPtr.Zero ? "" : Marshal.PtrToStringUni(info.WinStationName) ?? "";
+                list.Add((info.SessionId, info.State, name));
+            }
+        }
+        finally
+        {
+            WTSFreeMemory(ptr);
+        }
+        return list;
+    }
+
+    private sealed class PipeTimeoutScope : IDisposable
+    {
+        private readonly object? _previous;
+        private readonly bool _existed;
+
+        public PipeTimeoutScope(int milliseconds)
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control", writable: true)
+                ?? throw new InvalidOperationException("Нет ключа ServicesPipeTimeout");
+            _previous = key.GetValue("ServicesPipeTimeout");
+            _existed = _previous != null;
+            key.SetValue("ServicesPipeTimeout", milliseconds, RegistryValueKind.DWord);
+        }
+
+        public void Dispose()
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control", writable: true);
+            if (key == null) return;
+            if (!_existed) key.DeleteValue("ServicesPipeTimeout", throwOnMissingValue: false);
+            else if (_previous != null) key.SetValue("ServicesPipeTimeout", _previous);
+        }
     }
 
     [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
@@ -285,7 +491,39 @@ internal static class NativeHelpers
         IntPtr rawData);
 
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetGetJoinInformation(string? server, out IntPtr name, out int status);
+
+    [DllImport("netapi32.dll")]
+    private static extern int NetApiBufferFree(IntPtr buffer);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int NetUserChangePassword(string domain, string user, string oldPassword, string newPassword);
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    private static extern bool WTSEnumerateSessions(IntPtr server, int reserved, int version, out IntPtr sessionInfo, out int count);
+
+    [DllImport("wtsapi32.dll")]
+    private static extern void WTSFreeMemory(IntPtr memory);
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    private static extern bool WTSDisconnectSession(IntPtr server, int sessionId, bool wait);
+
+    [DllImport("wtsapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool WTSConnectSession(IntPtr server, int logonId, int targetLogonId, string? password, bool wait);
+
+    [DllImport("kernel32.dll")]
+    private static extern int WTSGetActiveConsoleSessionId();
+
+    [DllImport("kernel32.dll")]
+    private static extern bool ProcessIdToSessionId(uint processId, out uint sessionId);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WTS_SESSION_INFO
+    {
+        public int SessionId;
+        public IntPtr WinStationName;
+        public int State;
+    }
 
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int NetLocalGroupAdd(string? server, int level, ref LOCALGROUP_INFO_1 buf, out int parmErr);

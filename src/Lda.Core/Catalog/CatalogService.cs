@@ -77,6 +77,65 @@ public sealed class CatalogService
     /// </summary>
     private static void PromoteSafeStatuses(CatalogEvent e)
     {
+        switch (e.CatalogKey)
+        {
+            case "EventLog:6008":
+                e.SupportStatus = "SUPPORTED";
+                e.RequiresConfirmation = false;
+                e.Rollback = "NOT_REQUIRED";
+                e.Limitations = "Пишется в журнал System через источник EventLog. Питание не отключается.";
+                e.PlannedActions = "ReportEvent 6008 с текущими временем и датой.";
+                return;
+            case "Service Control Manager:7009":
+            case "Service Control Manager:7011":
+            case "Service Control Manager:7023":
+            case "Service Control Manager:7031":
+            case "Service Control Manager:7034":
+                e.SupportStatus = "SUPPORTED";
+                e.RequiresConfirmation = false;
+                e.Rollback = "REVERSIBLE";
+                e.Limitations = "Только временная служба LDA. Системные службы не останавливаются и не завершаются.";
+                return;
+            case "Microsoft-Windows-Security-Auditing:4949":
+                e.SupportStatus = "CONDITIONAL";
+                e.RequiresConfirmation = true;
+                e.Limitations = "Сначала экспорт правил. Сброс выполняется только с подтверждением и сразу восстанавливается импортом.";
+                e.PlannedActions = "netsh advfirewall export, reset, import.";
+                return;
+            case "Microsoft-Windows-Security-Auditing:4950":
+            case "Microsoft-Windows-Security-Auditing:4956":
+            case "Microsoft-Windows-Security-Auditing:4957":
+            case "Microsoft-Windows-Security-Auditing:4958":
+                e.SupportStatus = "SUPPORTED";
+                e.RequiresConfirmation = false;
+                e.Rollback = "REVERSIBLE";
+                return;
+            case "Microsoft-Windows-Security-Auditing:4778":
+            case "Microsoft-Windows-Security-Auditing:4779":
+                e.SupportStatus = "CONDITIONAL";
+                e.RequiresConfirmation = false;
+                e.Limitations = "Отключается или переподключается только чужая сессия. Текущий рабочий стол не переключается.";
+                return;
+            case "Microsoft-Windows-Security-Auditing:4771":
+            case "Microsoft-Windows-Security-Auditing:4741":
+            case "Microsoft-Windows-Security-Auditing:4756":
+                e.SupportStatus = "CONDITIONAL";
+                e.RequiresConfirmation = false;
+                e.Limitations = "Событие пишет контроллер домена. На рабочей группе запись в Security не подделывается.";
+                return;
+            case "Microsoft-Windows-Security-Auditing:4819":
+                e.SupportStatus = "CONDITIONAL";
+                e.RequiresConfirmation = false;
+                e.Limitations = "Нужна уже настроенная Central Access Policy. Политика не подделывается.";
+                return;
+            case "Microsoft-Windows-Security-Auditing:6145":
+                e.SupportStatus = "CONDITIONAL";
+                e.RequiresConfirmation = false;
+                e.Limitations = "В локальный шаблон добавляется неразрешимое имя, затем снимок прав восстанавливается.";
+                e.PlannedActions = "Ошибочная обработка локальной политики безопасности и немедленный откат.";
+                return;
+        }
+
         // Sysmon: treat as SUPPORTED when component present (checked at runtime); keep CONDITIONAL in catalog text unless listed.
         if (e.Provider.Contains("Sysmon", StringComparison.OrdinalIgnoreCase) &&
             e.SupportStatus == "CONDITIONAL" &&

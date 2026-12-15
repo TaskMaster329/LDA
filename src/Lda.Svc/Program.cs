@@ -6,15 +6,20 @@ internal static class Program
 {
     private static void Main(string[] args)
     {
-        var name = args.Length > 0 && !string.IsNullOrWhiteSpace(args[0]) ? args[0] : "LDA";
-        ServiceBase.Run(new LabService(name));
+        var positional = args.Where(a => !string.IsNullOrWhiteSpace(a) && !a.StartsWith('-')).ToArray();
+        var name = positional.Length > 0 ? positional[0] : "LDA";
+        var mode = positional.Length > 1 ? positional[1] : "";
+        ServiceBase.Run(new LabService(name, mode));
     }
 }
 
 internal sealed class LabService : ServiceBase
 {
-    public LabService(string name)
+    private readonly string _mode;
+
+    public LabService(string name, string mode)
     {
+        _mode = mode;
         ServiceName = name;
         CanStop = true;
         CanShutdown = true;
@@ -23,10 +28,21 @@ internal sealed class LabService : ServiceBase
 
     protected override void OnStart(string[] args)
     {
-        // Stay in Running until SCM sends Stop — that transition is event 7036.
+        if (_mode.Equals("error", StringComparison.OrdinalIgnoreCase))
+        {
+            // SCM records 7023 from the Win32 exit code. Do not call StartServiceCtrlDispatcher success path.
+            ExitCode = 1066;
+            throw new InvalidOperationException("LDA lab service start error");
+        }
     }
 
     protected override void OnStop()
     {
+        if (_mode.Equals("hang", StringComparison.OrdinalIgnoreCase))
+        {
+            // Short wait hint, then do not answer. SCM writes 7011.
+            RequestAdditionalTime(2500);
+            Thread.Sleep(TimeSpan.FromSeconds(45));
+        }
     }
 }

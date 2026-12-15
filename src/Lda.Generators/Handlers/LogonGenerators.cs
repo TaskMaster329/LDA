@@ -87,23 +87,38 @@ public static class LogonGenerators
     private sealed class Manual4771 : SimpleGenerator
     {
         public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4771";
-        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default) =>
-            Task.FromResult(context.DomainConsent
-                ? Manual("Выполните неуспешный Kerberos-вход на DC")
-                : Skip("Kerberos 4771 требует домен", "DOMAIN_REQUIRED"));
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (!NativeHelpers.IsDomainController())
+                return Task.FromResult(Skip("4771 пишет только контроллер домена. Запись в Security не подделывается.", "DOMAIN_REQUIRED"));
+
+            var domain = NativeHelpers.JoinedDomain() ?? Environment.UserDomainName;
+            NativeHelpers.Run("auditpol.exe", "/set /subcategory:{0CCE9242-69AE-11D9-BED3-505054503030} /success:enable /failure:enable");
+            var (name, _) = NativeHelpers.CreateLocalUser(context);
+            NativeHelpers.FailKerberosPreAuth(domain, name);
+            return Task.FromResult(Ok($"Kerberos pre-auth failed for {name}", name));
+        }
     }
 
     private sealed class Manual4778 : SimpleGenerator
     {
         public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4778";
-        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default) =>
-            Task.FromResult(Manual("Требуется RDP reconnect"));
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (!NativeHelpers.TryReconnectForeignSession(out var detail))
+                return Task.FromResult(Skip(detail, "NOT_AVAILABLE"));
+            return Task.FromResult(Ok(detail));
+        }
     }
 
     private sealed class Manual4779 : SimpleGenerator
     {
         public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4779";
-        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default) =>
-            Task.FromResult(Manual("Требуется RDP disconnect"));
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (!NativeHelpers.TryDisconnectForeignSession(out var detail))
+                return Task.FromResult(Skip(detail, "NOT_AVAILABLE"));
+            return Task.FromResult(Ok(detail));
+        }
     }
 }

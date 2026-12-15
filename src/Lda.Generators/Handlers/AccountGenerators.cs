@@ -14,7 +14,9 @@ public static class AccountGenerators
         new ChangeUser4738(),
         new ChangePassword4723(),
         new ResetPassword4724(),
-        new GroupMember4732()
+        new GroupMember4732(),
+        new ComputerAccount4741(),
+        new UniversalGroup4756()
     };
 
     private sealed class CreateUser4720 : SimpleGenerator
@@ -105,6 +107,78 @@ public static class AccountGenerators
             var (name, _) = NativeHelpers.CreateLocalUser(context);
             NativeHelpers.AddToNewLocalGroup(context, name);
             return Task.FromResult(Ok($"Added {name} to a new local group", name));
+        }
+    }
+
+    private sealed class ComputerAccount4741 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4741";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (!NativeHelpers.IsDomainController())
+                return Task.FromResult(Skip("4741 пишет только контроллер домена. Запись в Security не подделывается.", "DOMAIN_REQUIRED"));
+
+            var name = "LDA" + Random.Shared.Next(100000, 999999);
+            var script = $$"""
+                $ErrorActionPreference = 'Stop'
+                $root = [ADSI]'LDAP://RootDSE'
+                $nc = [string]$root.defaultNamingContext
+                $computers = [ADSI]"LDAP://CN=Computers,$nc"
+                $created = $false
+                try {
+                    $c = $computers.Create('computer', 'CN={{name}}')
+                    $c.Put('sAMAccountName', '{{name}}$')
+                    $c.Put('userAccountControl', 4096)
+                    $c.SetInfo()
+                    $created = $true
+                } finally {
+                    if ($created) { $computers.Delete('computer', 'CN={{name}}') }
+                }
+                """;
+            var code = NativeHelpers.RunPowerShell(script);
+            if (code != 0)
+                throw new InvalidOperationException($"Создание учётной записи компьютера={code}");
+            return Task.FromResult(Ok($"Computer account {name} created and removed", name));
+        }
+    }
+
+    private sealed class UniversalGroup4756 : SimpleGenerator
+    {
+        public override string CatalogKey => "Microsoft-Windows-Security-Auditing:4756";
+        public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
+        {
+            if (!NativeHelpers.IsDomainController())
+                return Task.FromResult(Skip("4756 пишет только контроллер домена. Запись в Security не подделывается.", "DOMAIN_REQUIRED"));
+
+            var (member, _) = NativeHelpers.CreateLocalUser(context);
+            var name = "LDAU" + Random.Shared.Next(100000, 999999);
+            var script = $$"""
+                $ErrorActionPreference = 'Stop'
+                $root = [ADSI]'LDAP://RootDSE'
+                $nc = [string]$root.defaultNamingContext
+                $users = [ADSI]"LDAP://CN=Users,$nc"
+                $created = $false
+                try {
+                    $g = $users.Create('group', 'CN={{name}}')
+                    $g.Put('sAMAccountName', '{{name}}')
+                    $g.Put('groupType', [int]-2147483640)
+                    $g.SetInfo()
+                    $created = $true
+                    $search = New-Object DirectoryServices.DirectorySearcher
+                    $search.Filter = '(&(objectCategory=person)(objectClass=user)(sAMAccountName={{member}}))'
+                    $found = $search.FindOne()
+                    if (-not $found) { throw 'member not found' }
+                    $dn = [string]$found.Properties['distinguishedname'][0]
+                    $g.PutEx(3, 'member', @($dn))
+                    $g.SetInfo()
+                } finally {
+                    if ($created) { $users.Delete('group', 'CN={{name}}') }
+                }
+                """;
+            var code = NativeHelpers.RunPowerShell(script);
+            if (code != 0)
+                throw new InvalidOperationException($"Универсальная группа={code}");
+            return Task.FromResult(Ok($"Universal group {name} member {member}", name));
         }
     }
 }
