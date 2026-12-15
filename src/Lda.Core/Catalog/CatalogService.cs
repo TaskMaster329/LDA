@@ -86,6 +86,15 @@ public sealed class CatalogService
             return;
         }
 
+        if (e.Provider.Equals("MsiInstaller", StringComparison.OrdinalIgnoreCase)
+            && e.EventId is 1033 or 1034 or 11707 or 11728)
+        {
+            e.SupportStatus = "SUPPORTED";
+            e.RequiresConfirmation = false;
+            e.Limitations = "Ставится собственный пакет LDA Lab (реестр HKLM\\Software\\LDALab) и удаляется при откате.";
+            return;
+        }
+
         if (e.SupportStatus != "CONDITIONAL") return;
 
         // Safe native promotions when audit + controlled objects exist

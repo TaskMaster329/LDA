@@ -1,6 +1,7 @@
 using Lda.Core;
 using Lda.Core.Catalog;
 using Lda.Generators;
+using Lda.Generators.Helpers;
 using Xunit;
 
 namespace Lda.Tests;
@@ -29,7 +30,19 @@ public class CatalogTests
         var gens = GeneratorRegistry.CreateAll();
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:4688");
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:4720");
+        Assert.Contains(gens, g => g.CatalogKey == "MsiInstaller:1033");
+        Assert.Contains(gens, g => g.CatalogKey == "MsiInstaller:11728");
+        Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Kernel-General:13");
         Assert.True(gens.Count >= 30, $"Expected many generators, got {gens.Count}");
+    }
+
+    [Fact]
+    public void MsiLab_Builds_Package()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "LDALab-unit.msi");
+        if (File.Exists(path)) File.Delete(path);
+        MsiLab.Build(path);
+        Assert.True(new FileInfo(path).Length > 4096);
     }
 
     private static string FindRepoRoot()

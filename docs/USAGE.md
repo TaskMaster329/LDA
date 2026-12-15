@@ -3,7 +3,7 @@
 ## Требования
 
 - Windows 10/11 или Windows Server 2019+
-- .NET 8 Desktop Runtime (для framework-dependent publish)
+- Релизный `LDA.exe` / `lda.exe` самодостаточные (отдельный runtime не нужен). Рядом лежит `svc\Lda.Svc.exe` для события 7036.
 - Права Administrator для Security/SCM/Firewall сценариев
 
 ## Запуск GUI
@@ -42,8 +42,4 @@ powershell.exe -ExecutionPolicy Bypass -File .\LDA-Task-client.ps1
 .\build\Publish-LDA.ps1
 ```
 
-Артефакт: `Releases\LDA-<version>.zip` + `.sha256`.
-
-## Legacy PowerShell
-
-Старый runtime сохранён в `legacy\powershell\` (fallback). Основной путь — native .NET.
+Артефакт: `Releases\LDA-<version>.zip` + `.sha256`. В архиве только EXE: `LDA.exe`, `cli\lda.exe` и `svc\Lda.Svc.exe`.

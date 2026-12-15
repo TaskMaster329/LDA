@@ -11,15 +11,14 @@
 
 SOC/SIEM-лабораторный инструмент: выбираете Windows Event ID → LDA выполняет реальные системные действия → проверяет появление записи в Event Log → откатывает временные объекты.
 
-## Стек (ветка feature/lda-native)
+## Стек
 
 | Компонент | Технология |
 |---|---|
 | Движок | C# / .NET 8 (`Lda.Core`, `Lda.Generators`) |
-| GUI | WPF (`Lda.App` → `LDA.exe`) |
+| GUI | WPF (`LDA.exe`) |
 | CLI | `lda.exe` (`run`, `export-task`, `list`) |
-| Клиентская задача | тонкий PowerShell self-extract + native payload |
-| Legacy | `legacy/powershell/` (прежний PS runtime) |
+| Служба 7036 | `svc\Lda.Svc.exe` |
 
 ## Быстрый старт (из исходников)
 
@@ -47,7 +46,6 @@ publish\cli\lda.exe export-task --keys Microsoft-Windows-Security-Auditing:4688 
 ```
 src/           — .NET solution
 catalog/       — events.json (источник правды)
-legacy/        — PowerShell fallback
 build/         — Publish-LDA.ps1
 docs/          — USAGE
 Releases/      — LDA-x.y.z.zip

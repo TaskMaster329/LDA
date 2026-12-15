@@ -39,8 +39,8 @@ public static class ServiceGenerators
         public override string CatalogKey => "Service Control Manager:7036";
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
-            var name = NativeHelpers.CreateService(context);
-            NativeHelpers.StartStopService(name);
+            var name = NativeHelpers.CreateService(context, binPath: NativeHelpers.FindSvcExe());
+            NativeHelpers.StartStopService(name, requireRunning: true);
             return Task.FromResult(Ok($"Service state change {name}", name));
         }
     }

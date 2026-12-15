@@ -18,6 +18,8 @@ public static class GeneratorRegistry
         list.AddRange(SysmonGenerators.All);
         list.AddRange(ObjectAccessGenerators.All);
         list.AddRange(PolicyGenerators.All);
+        list.AddRange(InstallerGenerators.All);
+        list.AddRange(SystemPowerGenerators.All);
         return list;
     }
 }

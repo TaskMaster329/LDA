@@ -80,8 +80,7 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, pass) = NativeHelpers.CreateLocalUser(context);
-            var next = NativeHelpers.RandomPassword();
-            NativeHelpers.Run("net.exe", $"user \"{name}\" \"{next}\"");
+            NativeHelpers.ChangeOwnPassword(name, pass, pass + "X");
             return Task.FromResult(Ok($"Password changed {name}", name));
         }
     }
@@ -104,11 +103,8 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            var group = NativeHelpers.MakeName(context.Settings, "g" + Random.Shared.Next(1000, 9999));
-            NativeHelpers.Run("net.exe", $"localgroup \"{group}\" /add");
-            context.RegisterRollback(new RollbackAction { Type = "LocalGroup", Target = group, Marker = context.Marker });
-            NativeHelpers.Run("net.exe", $"localgroup \"{group}\" \"{name}\" /add");
-            return Task.FromResult(Ok($"Added {name} to {group}", name));
+            NativeHelpers.AddToNewLocalGroup(context, name);
+            return Task.FromResult(Ok($"Added {name} to a new local group", name));
         }
     }
 }

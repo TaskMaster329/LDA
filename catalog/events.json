@@ -382,12 +382,12 @@
                                           "Administrator"
                                       ],
                        "generationMethod":  "Native",
-                       "supportStatus":  "CONDITIONAL",
+                       "supportStatus":  "SUPPORTED",
                        "rollback":  "REVERSIBLE",
                        "componentDependency":  "MsiInstaller",
-                       "limitations":  "Требуется тестовый MSI в Assets\\\\LdaTest.msi.",
-                       "plannedActions":  "msiexec /i тестового пакета с последующим удалением.",
-                       "requiresConfirmation":  true,
+                       "limitations":  "Ставится собственный пакет LDA Lab и удаляется при откате.",
+                       "plannedActions":  "msiexec /i пакета LDA Lab с последующим удалением.",
+                       "requiresConfirmation":  false,
                        "generator":  "Installer"
                    },
                    {
@@ -410,12 +410,12 @@
                                           "Administrator"
                                       ],
                        "generationMethod":  "Native",
-                       "supportStatus":  "CONDITIONAL",
+                       "supportStatus":  "SUPPORTED",
                        "rollback":  "NOT_REQUIRED",
                        "componentDependency":  "MsiInstaller",
-                       "limitations":  "Требуется установленный тестовый пакет Lda.",
-                       "plannedActions":  "msiexec /x тестового пакета после проверки идентификатора.",
-                       "requiresConfirmation":  true,
+                       "limitations":  "Пакет LDA Lab ставится и сразу удаляется.",
+                       "plannedActions":  "msiexec /x пакета LDA Lab.",
+                       "requiresConfirmation":  false,
                        "generator":  "Installer"
                    },
                    {
@@ -438,12 +438,12 @@
                                           "Administrator"
                                       ],
                        "generationMethod":  "Native",
-                       "supportStatus":  "CONDITIONAL",
+                       "supportStatus":  "SUPPORTED",
                        "rollback":  "REVERSIBLE",
                        "componentDependency":  "MsiInstaller",
-                       "limitations":  "Сопутствует успешной установке MSI.",
-                       "plannedActions":  "Установка тестового MSI и проверка Event Log.",
-                       "requiresConfirmation":  true,
+                       "limitations":  "Успешная установка пакета LDA Lab.",
+                       "plannedActions":  "Установка пакета LDA Lab и проверка Event Log.",
+                       "requiresConfirmation":  false,
                        "generator":  "Installer"
                    },
                    {
@@ -466,12 +466,12 @@
                                           "Administrator"
                                       ],
                        "generationMethod":  "Native",
-                       "supportStatus":  "CONDITIONAL",
-                       "rollback":  "PARTIAL",
+                       "supportStatus":  "SUPPORTED",
+                       "rollback":  "REVERSIBLE",
                        "componentDependency":  "MsiInstaller",
-                       "limitations":  "Зависит от типа MSI (repair/configure).",
-                       "plannedActions":  "msiexec repair/configure тестового пакета при наличии.",
-                       "requiresConfirmation":  true,
+                       "limitations":  "Repair и change пакета LDA Lab.",
+                       "plannedActions":  "msiexec repair и change пакета LDA Lab.",
+                       "requiresConfirmation":  false,
                        "generator":  "Installer"
                    },
                    {
@@ -1616,8 +1616,8 @@
                        "supportStatus":  "SUPPORTED",
                        "rollback":  "REVERSIBLE",
                        "componentDependency":  null,
-                       "limitations":  "Для надёжного старта может использоваться существующая безопасная пользовательская техника; предпочтительно temp service на powershell -Command exit.",
-                       "plannedActions":  "Start/Stop временной службы LdaSvc_*.",
+                       "limitations":  "Служба Lda.Svc.exe реально стартует и останавливается. На Windows 10/11 SCM сам не пишет 7036, поэтому LDA записывает это событие в System после перехода состояния.",
+                       "plannedActions":  "Start/Stop временной службы Lda.Svc.exe.",
                        "requiresConfirmation":  false,
                        "generator":  "Services"
                    },

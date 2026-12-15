@@ -25,12 +25,18 @@ if (-not $SkipTests) {
 
 $pubCli = Join-Path $Root 'publish\cli'
 $pubApp = Join-Path $Root 'publish\app'
-Remove-Item $pubCli, $pubApp -Recurse -Force -ErrorAction SilentlyContinue
+$pubSvc = Join-Path $Root 'publish\svc'
+Remove-Item $pubCli, $pubApp, $pubSvc -Recurse -Force -ErrorAction SilentlyContinue
 
-& $dotnet publish (Join-Path $Root 'src\Lda.Cli\Lda.Cli.csproj') -c $Configuration -o $pubCli --self-contained false -r win-x64
+$single = @('-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:EnableCompressionInSingleFile=true')
+& $dotnet publish (Join-Path $Root 'src\Lda.Svc\Lda.Svc.csproj') -c $Configuration -o $pubSvc --self-contained true -r win-x64
+if ($LASTEXITCODE -ne 0) { throw 'Service publish failed' }
+& $dotnet publish (Join-Path $Root 'src\Lda.Cli\Lda.Cli.csproj') -c $Configuration -o $pubCli --self-contained true -r win-x64 @single
 if ($LASTEXITCODE -ne 0) { throw 'CLI publish failed' }
-& $dotnet publish (Join-Path $Root 'src\Lda.App\Lda.App.csproj') -c $Configuration -o $pubApp --self-contained false -r win-x64
+& $dotnet publish (Join-Path $Root 'src\Lda.App\Lda.App.csproj') -c $Configuration -o $pubApp --self-contained true -r win-x64 @single
 if ($LASTEXITCODE -ne 0) { throw 'App publish failed' }
+Copy-Item $pubSvc (Join-Path $pubApp 'svc') -Recurse -Force
+Copy-Item $pubSvc (Join-Path $pubCli 'svc') -Recurse -Force
 
 # Stage package
 $stage = Join-Path $env:TEMP ("lda_pub_" + [guid]::NewGuid().ToString('N'))

@@ -24,7 +24,7 @@ public static class LogonGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, pass) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.TryCredentialLogon(name, pass);
+            NativeHelpers.RunAsUser(name, pass);
             return Task.FromResult(Ok($"Logon {name}", name));
         }
     }
@@ -35,7 +35,7 @@ public static class LogonGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.TryCredentialLogon(name, "DefinitelyWrong!Pass99", expectFail: true);
+            NativeHelpers.ValidateCredentials(name, "DefinitelyWrong!Pass99", expectFail: true);
             return Task.FromResult(Ok($"Failed logon {name}", name));
         }
     }
@@ -46,8 +46,8 @@ public static class LogonGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, pass) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.TryCredentialLogon(name, pass);
-            Thread.Sleep(1500);
+            NativeHelpers.RunAsUser(name, pass);
+            Thread.Sleep(800);
             return Task.FromResult(Ok($"Logon/logoff cycle {name}", name));
         }
     }
@@ -58,9 +58,9 @@ public static class LogonGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, pass) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.Run("net.exe", $"localgroup Administrators \"{name}\" /add");
-            try { NativeHelpers.TryCredentialLogon(name, pass); }
-            finally { NativeHelpers.Run("net.exe", $"localgroup Administrators \"{name}\" /delete"); }
+            NativeHelpers.AddToWellKnownGroup(name, "S-1-5-32-544", remove: false);
+            try { NativeHelpers.RunAsUser(name, pass); }
+            finally { NativeHelpers.AddToWellKnownGroup(name, "S-1-5-32-544", remove: true); }
             return Task.FromResult(Ok($"Privileged logon {name}", name));
         }
     }
@@ -71,7 +71,8 @@ public static class LogonGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, pass) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.TryCredentialLogon(name, pass);
+            if (!NativeHelpers.ValidateCredentials(name, pass))
+                throw new InvalidOperationException("Сетевой логон не прошёл");
             return Task.FromResult(Ok($"Credential validation {name}", name));
         }
     }

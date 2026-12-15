@@ -101,6 +101,10 @@ public sealed class RollbackManager
             case "FirewallRule":
                 Run("netsh.exe", $"advfirewall firewall delete rule name=\"{a.Target}\"");
                 break;
+            case "Msi":
+                var spec = a.Target.StartsWith('{') ? a.Target : $"\"{a.Target}\"";
+                Run("msiexec.exe", $"/x {spec} /qn /norestart");
+                break;
             case "RegistryValue":
                 if (a.Data.TryGetValue("ValueName", out var vn) && vn != null)
                 {

@@ -144,6 +144,7 @@ public sealed class BatchOrchestrator
                 StateDir = stateDir,
                 Marker = executionId,
                 DomainConsent = domainConsent,
+                ConfirmIrreversible = confirmIrreversible,
                 RegisterRollback = a => _rollback.Register(executionId, a)
             };
 
@@ -166,6 +167,14 @@ public sealed class BatchOrchestrator
                 result.GenerationStatus = genResult.Status;
                 result.Message = genResult.Message;
                 result.Error = genResult.Error;
+                result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "NOT_REQUIRED";
+                return Finish(result);
+            }
+
+            if (genResult.AcceptWithoutRecord)
+            {
+                result.GenerationStatus = GenerationStatus.Generated;
+                result.Message = genResult.Message;
                 result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "NOT_REQUIRED";
                 return Finish(result);
             }

@@ -49,6 +49,8 @@ public sealed class GeneratorResult
     public string Message { get; set; } = "";
     public string? Error { get; set; }
     public string? Marker { get; set; }
+    /// <summary>Generator already did the real action; the event is written later (controlled reboot).</summary>
+    public bool AcceptWithoutRecord { get; set; }
 }
 
 public sealed class GenerationContext
@@ -59,6 +61,7 @@ public sealed class GenerationContext
     public required string StateDir { get; init; }
     public required string Marker { get; init; }
     public bool DomainConsent { get; init; }
+    public bool ConfirmIrreversible { get; init; }
     public required Action<RollbackAction> RegisterRollback { get; init; }
 }
 
