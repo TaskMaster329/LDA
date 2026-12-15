@@ -1,7 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Windows;
 using Lda.Core;
-using Lda.Core.Auth;
 
 namespace Lda.App;
 
@@ -29,15 +28,6 @@ public partial class App : Application
                 MessageBox.Show("LDA нужны права администратора. Запрос отклонён.", "LDA");
             }
 
-            Shutdown();
-            return;
-        }
-
-        IAuthenticationService auth = new UnconfiguredAuthenticationService();
-        var login = new LoginWindow(auth);
-        var accepted = login.ShowDialog() == true && (login.EnteredLocalLab || auth.IsConfigured);
-        if (!accepted)
-        {
             Shutdown();
             return;
         }
