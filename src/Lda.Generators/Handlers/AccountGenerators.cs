@@ -93,7 +93,7 @@ public static class AccountGenerators
         public override Task<GeneratorResult> GenerateAsync(GenerationContext context, CancellationToken ct = default)
         {
             var (name, _) = NativeHelpers.CreateLocalUser(context);
-            NativeHelpers.ResetUserPassword(name, NativeHelpers.RandomPassword());
+            NativeHelpers.ResetUserPassword(name, NativeHelpers.PasswordMeetingPolicy(name));
             return Task.FromResult(Ok($"Password reset {name}", name));
         }
     }

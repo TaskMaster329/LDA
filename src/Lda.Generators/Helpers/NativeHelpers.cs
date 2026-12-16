@@ -13,10 +13,51 @@ internal static class NativeHelpers
     public static string MakeName(LdaSettings settings, string suffix) =>
         settings.TestObjects.NamePrefix + suffix;
 
-    public static string RandomPassword(int len = 24)
+    public static string RandomPassword(int len = 24) => PasswordMeetingPolicy("LDA", len);
+
+    /// <summary>
+    /// Length comes from the local minimum. Four character classes are always present,
+    /// and the account name is not embedded, so a domain password filter accepts it.
+    /// </summary>
+    public static string PasswordMeetingPolicy(string accountName, int? forceLength = null)
     {
-        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-        return new string(Enumerable.Range(0, len).Select(_ => chars[Random.Shared.Next(chars.Length)]).ToArray());
+        var len = forceLength ?? Math.Clamp(Math.Max(LocalMinPasswordLength() + 4, 20), 8, 120);
+        const string upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const string lower = "abcdefghijkmnopqrstuvwxyz";
+        const string digits = "23456789";
+        const string symbols = "!@#$%";
+        var all = upper + lower + digits + symbols;
+        var chars = new char[len];
+        chars[0] = upper[Random.Shared.Next(upper.Length)];
+        chars[1] = lower[Random.Shared.Next(lower.Length)];
+        chars[2] = digits[Random.Shared.Next(digits.Length)];
+        chars[3] = symbols[Random.Shared.Next(symbols.Length)];
+        for (var i = 4; i < len; i++)
+            chars[i] = all[Random.Shared.Next(all.Length)];
+        for (var i = chars.Length - 1; i > 0; i--)
+        {
+            var j = Random.Shared.Next(i + 1);
+            (chars[i], chars[j]) = (chars[j], chars[i]);
+        }
+        var pass = new string(chars);
+        if (accountName.Length >= 3 && pass.Contains(accountName, StringComparison.OrdinalIgnoreCase))
+            return PasswordMeetingPolicy(accountName, forceLength);
+        return pass;
+    }
+
+    private static int LocalMinPasswordLength()
+    {
+        var rc = NetUserModalsGet(null, 0, out var buf);
+        if (rc != 0 || buf == IntPtr.Zero)
+            return 14;
+        try
+        {
+            return (int)Marshal.PtrToStructure<USER_MODALS_INFO_0>(buf).usrmod0_min_passwd_len;
+        }
+        finally
+        {
+            NetApiBufferFree(buf);
+        }
     }
 
     /// <summary>Machine name on a member or workgroup. Domain name on a domain controller, where accounts live in AD.</summary>
@@ -29,7 +70,7 @@ internal static class NativeHelpers
     {
         name ??= MakeName(ctx.Settings, Random.Shared.Next(10000, 99999).ToString());
         if (name.Length > 20) name = name[..20];
-        var pass = "Lda" + RandomPassword(16) + "a1!";
+        var pass = PasswordMeetingPolicy(name);
         var info = new USER_INFO_1
         {
             usri1_name = name,
@@ -43,6 +84,8 @@ internal static class NativeHelpers
         var rc = NetUserAdd(null, 1, ref info, out _);
         if (rc is 1325 or 2244 or 2245)
         {
+            pass = PasswordMeetingPolicy(name, 120);
+            info.usri1_password = pass;
             info.usri1_flags = 0x201;
             rc = NetUserAdd(null, 1, ref info, out _);
         }

@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
 using Lda.Core;
 using Lda.Core.Catalog;
 using Lda.Generators;
@@ -49,6 +51,31 @@ public class CatalogTests
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:5447");
         Assert.Contains(gens, g => g.CatalogKey == "Microsoft-Windows-Security-Auditing:4674");
         Assert.True(gens.Count >= 30, $"Expected many generators, got {gens.Count}");
+    }
+
+    [Fact]
+    public void NetUserAdd_Struct_IsUnicode()
+    {
+        var nested = typeof(NativeHelpers).GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic);
+        foreach (var name in new[] { "USER_INFO_1", "LOCALGROUP_INFO_1" })
+        {
+            var type = nested.SingleOrDefault(t => t.Name == name);
+            Assert.True(type != null, "nested: " + string.Join(", ", nested.Select(t => t.Name)));
+            var layout = type!.StructLayoutAttribute;
+            Assert.NotNull(layout);
+            Assert.Equal(CharSet.Unicode, layout!.CharSet);
+        }
+    }
+
+    [Fact]
+    public void Password_Meets_Length_And_Classes()
+    {
+        var pass = NativeHelpers.PasswordMeetingPolicy("LDA_12345", 20);
+        Assert.Equal(20, pass.Length);
+        Assert.Contains(pass, char.IsUpper);
+        Assert.Contains(pass, char.IsLower);
+        Assert.Contains(pass, char.IsDigit);
+        Assert.DoesNotContain("LDA_12345", pass, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
