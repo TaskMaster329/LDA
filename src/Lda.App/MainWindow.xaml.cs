@@ -433,7 +433,7 @@ public partial class MainWindow : Window
             if (int.TryParse(TxtTimeout.Text, out var t)) s.Verifier.TimeoutSeconds = t;
             if (int.TryParse(TxtPoll.Text, out var p)) s.Verifier.PollIntervalMs = p;
             if (int.TryParse(TxtDelay.Text, out var d)) s.Execution.DelayBetweenEventsMs = d;
-            if (int.TryParse(TxtMaxParallel.Text, out var m)) s.Execution.MaxParallel = Math.Clamp(m, 1, 3);
+            if (int.TryParse(TxtMaxParallel.Text, out var m)) s.Execution.MaxParallel = Math.Clamp(m, 1, 8);
             s.TestObjects.NamePrefix = string.IsNullOrWhiteSpace(TxtPrefix.Text) ? "LDA_" : TxtPrefix.Text.Trim();
             s.DisplayName = "LDA";
             s.Version = LdaPaths.GetVersion();

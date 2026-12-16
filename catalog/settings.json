@@ -1,9 +1,9 @@
 ﻿{
-  "version": "1.4.8",
+  "version": "1.4.9",
   "displayName": "LDA",
   "displayNameRu": "LDA",
   "verifier": {
-    "timeoutSeconds": 12,
+    "timeoutSeconds": 4,
     "pollIntervalMs": 400,
     "maxEventsToScan": 200
   },
@@ -16,7 +16,7 @@
     "stopOnError": false,
     "delayBetweenEventsMs": 400,
     "confirmIrreversible": true,
-    "maxParallel": 3,
+    "maxParallel": 8,
     "parallelEnabled": true
   },
   "testObjects": {

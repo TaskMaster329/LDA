@@ -75,7 +75,7 @@ public sealed class ExecutionSettings
     public bool StopOnError { get; set; }
     public int DelayBetweenEventsMs { get; set; } = 400;
     public bool ConfirmIrreversible { get; set; } = true;
-    public int MaxParallel { get; set; } = 3;
+    public int MaxParallel { get; set; } = 8;
     public bool ParallelEnabled { get; set; } = true;
 }
 

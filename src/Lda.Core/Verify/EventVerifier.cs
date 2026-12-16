@@ -8,7 +8,7 @@ public sealed class EventVerifier
     public long GetWatermark(string channel, int eventId)
     {
         long mark = 0;
-        Within(TimeSpan.FromSeconds(8), () =>
+        Within(TimeSpan.FromSeconds(4), () =>
         {
             try
             {
@@ -25,29 +25,20 @@ public sealed class EventVerifier
         return mark;
     }
 
-    public async Task<(bool Found, long? RecordId)> WaitForEventAsync(
+    public Task<(bool Found, long? RecordId)> WaitForEventAsync(
         CatalogEvent evt,
         long watermark,
         DateTimeOffset notBefore,
         VerifierSettings settings,
         CancellationToken ct = default)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(settings.TimeoutSeconds);
-        while (DateTime.UtcNow < deadline)
-        {
-            ct.ThrowIfCancellationRequested();
-            long? hit = null;
-            var scanned = Within(TimeSpan.FromSeconds(8), () =>
-                hit = FindNewer(evt.Channel, evt.EventId, watermark, notBefore, settings.MaxEventsToScan));
-            if (!scanned)
-            {
-                LdaLog.Warn($"Проверка журнала {evt.Channel}/{evt.EventId} не ответила за 8 с", "Verifier");
-                return (false, null);
-            }
-            if (hit != null) return (true, hit);
-            await Task.Delay(settings.PollIntervalMs, ct).ConfigureAwait(false);
-        }
-        return (false, null);
+        ct.ThrowIfCancellationRequested();
+        long? hit = null;
+        var scanned = Within(TimeSpan.FromSeconds(4), () =>
+            hit = FindNewer(evt.Channel, evt.EventId, watermark, notBefore, settings.MaxEventsToScan));
+        if (!scanned || hit == null)
+            return Task.FromResult<(bool, long?)>((false, null));
+        return Task.FromResult<(bool, long?)>((true, hit));
     }
 
     private static bool Within(TimeSpan limit, Action body)

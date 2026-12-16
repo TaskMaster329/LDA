@@ -269,7 +269,7 @@
               <WrapPanel Margin="0,12,0,0">
                 <CheckBox x:Name="ChkConfirm" Content="Разрешить reboot или shutdown в конце очереди" ToolTip="Остальные события завершатся раньше. Затем одна перезагрузка или одно выключение через 20 секунд. Отмена: shutdown /a"/>
                 <CheckBox x:Name="ChkDomain" Content="Разрешаю операции Active Directory"/>
-                <CheckBox x:Name="ChkParallel" Content="Многопоточно (до 3)" IsChecked="True"/>
+                <CheckBox x:Name="ChkParallel" Content="Многопоточно (до 8)" IsChecked="True"/>
               </WrapPanel>
             </StackPanel>
           </Border>

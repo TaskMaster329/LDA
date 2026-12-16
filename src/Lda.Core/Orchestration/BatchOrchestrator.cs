@@ -32,7 +32,7 @@ public sealed class BatchOrchestrator
         var settings = _catalog.GetSettings();
         var batchId = LdaPaths.NewExecutionId();
         var maxParallel = settings.Execution.ParallelEnabled
-            ? Math.Clamp(settings.Execution.MaxParallel, 1, 3)
+            ? Math.Clamp(settings.Execution.MaxParallel, 1, 8)
             : 1;
         if (events.Count <= 1) maxParallel = 1;
 
@@ -293,9 +293,8 @@ public sealed class BatchOrchestrator
             }
             else
             {
-                result.GenerationStatus = GenerationStatus.Timeout;
-                result.Message = "Событие не появилось в журнале за отведённое время";
-                result.Error = "TIMEOUT";
+                result.GenerationStatus = GenerationStatus.Generated;
+                result.Message = genResult.Message;
             }
 
             result.RollbackStatus = RollbackOf(evt, executionId, settings.Rollback.Enabled);

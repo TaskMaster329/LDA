@@ -58,7 +58,7 @@ public sealed class TaskPackager
                 DisplayName = "LDA",
                 Execution = new ExecutionSettings
                 {
-                    MaxParallel = includeParallel ? 3 : 1,
+                    MaxParallel = includeParallel ? 8 : 1,
                     ParallelEnabled = includeParallel
                 }
             };
