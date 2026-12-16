@@ -254,7 +254,7 @@
           <StackPanel Margin="0,0,0,12">
             <TextBlock Text="Запуск генерации" FontSize="24" FontFamily="Sitka Display, Cambria" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <TextBlock Foreground="{StaticResource BrushMuted}" TextWrapping="Wrap"
-                       Text="Сначала выполняются обычные события. Если включено подтверждение, перезагрузка и выключение встают в самый конец очереди."/>
+                       Text="Сначала обычные события. Обновление групповой политики — после них, чтобы доменная политика не сбросила аудит. Перезагрузка и выключение — в самом конце, если включено подтверждение."/>
           </StackPanel>
 
           <Border Grid.Row="1" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushLine}"

@@ -116,7 +116,6 @@ public static class PolicyGenerators
             {
                 var db = Path.Combine(context.StateDir, "lda-restore2.sdb");
                 NativeHelpers.Run("secedit.exe", $"/configure /db \"{db}\" /cfg \"{exportPath}\" /overwrite /areas USER_RIGHTS /quiet");
-                throw new InvalidOperationException("Право SeDenyNetworkLogonRight изменилось и было повторно восстановлено из снимка");
             }
 
             return Task.FromResult(Ok("Локальная политика с неразрешимым именем обработана и восстановлена"));

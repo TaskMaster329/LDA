@@ -28,3 +28,16 @@ public static class PowerCycleEvents
 
     public static bool PrefersReboot(CatalogEvent evt) => Reboot.Contains(evt.CatalogKey);
 }
+
+public static class PolicyRefreshEvents
+{
+    private static readonly HashSet<string> Keys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Microsoft-Windows-Security-Auditing:6144",
+        "Microsoft-Windows-Security-Auditing:6145",
+        "Microsoft-Windows-Security-Auditing:4954",
+        "Microsoft-Windows-Security-Auditing:4819"
+    };
+
+    public static bool IsRefresh(CatalogEvent evt) => Keys.Contains(evt.CatalogKey);
+}

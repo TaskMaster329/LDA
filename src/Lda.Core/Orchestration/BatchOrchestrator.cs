@@ -40,23 +40,28 @@ public sealed class BatchOrchestrator
         _audit.PrepareBatch(auditSubs, batchId);
 
         var deferred = new List<int>();
+        var refresh = new List<int>();
         var leading = new List<int>();
         for (var i = 0; i < events.Count; i++)
         {
             if (confirmIrreversible && PowerCycleEvents.IsDeferred(events[i]))
                 deferred.Add(i);
+            else if (PolicyRefreshEvents.IsRefresh(events[i]))
+                refresh.Add(i);
             else
                 leading.Add(i);
         }
 
         var shutdownInstead = deferred.Count > 0 && deferred.All(i => !PowerCycleEvents.PrefersReboot(events[i]));
         LdaLog.Info(
-            $"Parallel batch: max {maxParallel} concurrent (of {events.Count}), power-cycle deferred={deferred.Count}",
+            $"Parallel batch: max {maxParallel} concurrent (of {events.Count}), policy-refresh={refresh.Count}, power-cycle deferred={deferred.Count}",
             "Core",
             batchId);
 
         var results = new ExecutionResult[events.Count];
         await RunSliceAsync(leading, events, results, settings, confirmIrreversible, domainConsent, maxParallel,
+            invokePower: false, shutdownInstead, progress, ct).ConfigureAwait(false);
+        await RunSliceAsync(refresh, events, results, settings, confirmIrreversible, domainConsent, maxParallel: 1,
             invokePower: false, shutdownInstead, progress, ct).ConfigureAwait(false);
         await RunPowerLastAsync(deferred, events, results, settings, confirmIrreversible, domainConsent,
             shutdownInstead, progress, ct).ConfigureAwait(false);

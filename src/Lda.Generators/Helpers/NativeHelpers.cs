@@ -41,8 +41,13 @@ internal static class NativeHelpers
             usri1_script_path = ""
         };
         var rc = NetUserAdd(null, 1, ref info, out _);
+        if (rc is 1325 or 2244 or 2245)
+        {
+            info.usri1_flags = 0x201;
+            rc = NetUserAdd(null, 1, ref info, out _);
+        }
         if (rc != 0)
-            throw new InvalidOperationException($"NetUserAdd={rc}");
+            throw new InvalidOperationException($"NetUserAdd={rc}. {NetError(rc)}");
         ctx.RegisterRollback(new RollbackAction { Type = "LocalUser", Target = name, Marker = ctx.Marker });
         return (name, pass);
     }
@@ -164,10 +169,13 @@ internal static class NativeHelpers
 
     public static void ChangeOwnPassword(string userName, string oldPassword, string newPassword)
     {
-        var domain = IsDomainController() ? null : Environment.MachineName;
-        var rc = NetUserChangePassword(domain, userName, oldPassword, newPassword);
-        if (rc != 0)
-            throw new InvalidOperationException($"NetUserChangePassword={rc}");
+        using (SuspendLocalMinPasswordAge())
+        {
+            var domain = IsDomainController() ? null : Environment.MachineName;
+            var rc = NetUserChangePassword(domain, userName, oldPassword, newPassword);
+            if (rc != 0)
+                throw new InvalidOperationException($"NetUserChangePassword={rc}. {NetError(rc)}");
+        }
     }
 
     public static void AddToNewLocalGroup(GenerationContext ctx, string userName)
@@ -577,6 +585,59 @@ internal static class NativeHelpers
         [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPWStr)] string[] strings,
         IntPtr rawData);
 
+    private static string NetError(int rc) => rc switch
+    {
+        5 => "Доступ запрещён локальной или доменной политикой.",
+        1325 => "Пароль не проходит ограничения политики.",
+        2224 => "Учётная запись уже существует.",
+        2244 => "Пароль повторяет один из предыдущих.",
+        2245 => "Пароль слишком короткий для политики.",
+        2246 => "Минимальный срок действия пароля ещё не прошёл.",
+        _ => "Код NetAPI."
+    };
+
+    private static IDisposable SuspendLocalMinPasswordAge()
+    {
+        if (IsDomainController())
+            return EmptyScope.Instance;
+        var rc = NetUserModalsGet(null, 0, out var buf);
+        if (rc != 0 || buf == IntPtr.Zero)
+            return EmptyScope.Instance;
+        USER_MODALS_INFO_0 current;
+        try
+        {
+            current = Marshal.PtrToStructure<USER_MODALS_INFO_0>(buf);
+        }
+        finally
+        {
+            NetApiBufferFree(buf);
+        }
+        if (current.usrmod0_min_passwd_age == 0)
+            return EmptyScope.Instance;
+        var relaxed = current;
+        relaxed.usrmod0_min_passwd_age = 0;
+        if (NetUserModalsSet(null, 0, ref relaxed, out _) != 0)
+            return EmptyScope.Instance;
+        return new RestoreMinPasswordAge(current);
+    }
+
+    private sealed class EmptyScope : IDisposable
+    {
+        public static readonly EmptyScope Instance = new();
+        public void Dispose() { }
+    }
+
+    private sealed class RestoreMinPasswordAge : IDisposable
+    {
+        private readonly USER_MODALS_INFO_0 _original;
+        public RestoreMinPasswordAge(USER_MODALS_INFO_0 original) => _original = original;
+        public void Dispose()
+        {
+            var copy = _original;
+            NetUserModalsSet(null, 0, ref copy, out _);
+        }
+    }
+
     private static string ResolveTool(string file)
     {
         if (file.Equals("powershell.exe", StringComparison.OrdinalIgnoreCase))
@@ -655,6 +716,19 @@ internal static class NativeHelpers
 
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int NetUserModalsGet(string? server, int level, out IntPtr buf);
+
+    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int NetUserModalsSet(string? server, int level, ref USER_MODALS_INFO_0 buf, out int parm);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct USER_MODALS_INFO_0
+    {
+        public uint usrmod0_min_passwd_len;
+        public uint usrmod0_max_passwd_age;
+        public uint usrmod0_min_passwd_age;
+        public uint usrmod0_force_logoff;
+        public uint usrmod0_password_hist_len;
+    }
 
     [DllImport("advapi32.dll", SetLastError = true)]
     private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
