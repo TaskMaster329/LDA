@@ -218,7 +218,11 @@ public sealed class BatchOrchestrator
                 ConfirmIrreversible = confirmIrreversible,
                 InvokePowerAction = invokePowerAction,
                 PowerActionIsShutdown = powerActionIsShutdown,
-                RegisterRollback = a => _rollback.Register(executionId, a)
+                RegisterRollback = a =>
+                {
+                    if (SupportsRollback(evt))
+                        _rollback.Register(executionId, a);
+                }
             };
 
             GeneratorResult genResult;
@@ -231,7 +235,7 @@ public sealed class BatchOrchestrator
                 result.GenerationStatus = GenerationStatus.Failed;
                 result.Error = ex.Message;
                 result.Message = ex.Message;
-                result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "SKIPPED";
+                result.RollbackStatus = RollbackOf(evt, executionId, settings.Rollback.Enabled);
                 return Finish(result);
             }
 
@@ -240,7 +244,7 @@ public sealed class BatchOrchestrator
                 result.GenerationStatus = genResult.Status;
                 result.Message = genResult.Message;
                 result.Error = genResult.Error;
-                result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "NOT_REQUIRED";
+                result.RollbackStatus = RollbackOf(evt, executionId, settings.Rollback.Enabled);
                 return Finish(result);
             }
 
@@ -248,7 +252,7 @@ public sealed class BatchOrchestrator
             {
                 result.GenerationStatus = GenerationStatus.Generated;
                 result.Message = genResult.Message;
-                result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "NOT_REQUIRED";
+                result.RollbackStatus = RollbackOf(evt, executionId, settings.Rollback.Enabled);
                 return Finish(result);
             }
 
@@ -268,7 +272,7 @@ public sealed class BatchOrchestrator
                 result.Error = "TIMEOUT";
             }
 
-            result.RollbackStatus = settings.Rollback.Enabled ? _rollback.Execute(executionId) : "SKIPPED";
+            result.RollbackStatus = RollbackOf(evt, executionId, settings.Rollback.Enabled);
             return Finish(result);
         }
         catch (Exception ex)
@@ -276,10 +280,29 @@ public sealed class BatchOrchestrator
             result.GenerationStatus = GenerationStatus.Failed;
             result.Error = ex.Message;
             result.Message = ex.Message;
-            try { result.RollbackStatus = _rollback.Execute(executionId); } catch { result.RollbackStatus = "ROLLBACK_FAILED"; }
+            try { result.RollbackStatus = RollbackOf(evt, executionId, enabled: true); }
+            catch { result.RollbackStatus = "ROLLBACK_FAILED"; }
             return Finish(result);
         }
     }
+
+    /// <summary>
+    /// Catalog marks REVERSIBLE and PARTIAL as events with a designed rollback.
+    /// NOT_REQUIRED and IRREVERSIBLE are left alone. Deleting the 4624 logon account
+    /// while its session is still held hangs and crashes the process.
+    /// </summary>
+    private string RollbackOf(CatalogEvent evt, string executionId, bool enabled)
+    {
+        if (!SupportsRollback(evt))
+            return "NOT_REQUIRED";
+        if (!enabled)
+            return "SKIPPED";
+        return _rollback.Execute(executionId);
+    }
+
+    private static bool SupportsRollback(CatalogEvent evt) =>
+        evt.Rollback.Equals("REVERSIBLE", StringComparison.OrdinalIgnoreCase)
+        || evt.Rollback.Equals("PARTIAL", StringComparison.OrdinalIgnoreCase);
 
     private static bool SkipsLogCheck(CatalogEvent evt) =>
         evt.Provider.Equals("MsiInstaller", StringComparison.OrdinalIgnoreCase);

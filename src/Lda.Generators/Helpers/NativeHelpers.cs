@@ -176,7 +176,8 @@ internal static class NativeHelpers
     }
 
     /// <summary>
-    /// Real logon session via CreateProcessWithLogonW. Writes 4624 and, when the process exits, 4634.
+    /// Real logon session via CreateProcessWithLogonW, without loading a user profile.
+    /// Writes 4624 and, when the process exits, 4634.
     /// </summary>
     public static void RunAsUser(string userName, string password)
     {
@@ -186,7 +187,7 @@ internal static class NativeHelpers
             userName,
             AccountDomain,
             password,
-            1, // LOGON_WITH_PROFILE
+            0,
             null,
             cmd,
             0x08000000, // CREATE_NO_WINDOW
