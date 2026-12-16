@@ -181,6 +181,24 @@ internal static class NativeHelpers
     /// </summary>
     public static void RunAsUser(string userName, string password)
     {
+        Exception? error = null;
+        var done = new ManualResetEventSlim(false);
+        var thread = new Thread(() =>
+        {
+            try { RunAsUserCore(userName, password); }
+            catch (Exception ex) { error = ex; }
+            finally { try { done.Set(); } catch { /* disposed */ } }
+        })
+        { IsBackground = true };
+        thread.Start();
+        if (!done.Wait(15_000))
+            throw new System.TimeoutException("Вход учётной записи не завершился за 15 с");
+        if (error != null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+    }
+
+    private static void RunAsUserCore(string userName, string password)
+    {
         var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>() };
         var cmd = new StringBuilder("cmd.exe /c exit 0", 512);
         var ok = CreateProcessWithLogonW(
@@ -199,7 +217,7 @@ internal static class NativeHelpers
             throw new InvalidOperationException($"CreateProcessWithLogonW failed: {Marshal.GetLastWin32Error()}");
         try
         {
-            WaitForSingleObject(pi.hProcess, 20_000);
+            WaitForSingleObject(pi.hProcess, 10_000);
         }
         finally
         {
@@ -228,11 +246,7 @@ internal static class NativeHelpers
         psi.Environment["LDA_CRED_DOMAIN"] = AccountDomain;
         psi.Environment["LDA_CRED_PASS"] = password;
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("Не запустилась проверка учётных данных");
-        if (!process.WaitForExit(30_000))
-        {
-            try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
-            throw new System.TimeoutException("Проверка учётных данных не завершилась за 30 с");
-        }
+        WaitBounded(process, 15_000);
         if (process.ExitCode == 1)
             throw new InvalidOperationException("Проверка учётных данных не получила имя или пароль");
         var ok = process.ExitCode == 0;

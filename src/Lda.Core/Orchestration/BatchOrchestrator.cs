@@ -128,9 +128,35 @@ public sealed class BatchOrchestrator
                 await gate.WaitAsync(ct).ConfigureAwait(false);
                 try
                 {
-                    var r = await ExecuteOneAsync(
-                        events[index], settings, confirmIrreversible, domainConsent,
-                        isLastPower, shutdownInstead, ct).ConfigureAwait(false);
+                    var evt = events[index];
+                    var exec = ExecuteOneAsync(
+                        evt, settings, confirmIrreversible, domainConsent,
+                        isLastPower, shutdownInstead, ct);
+                    // A native logon or log read can fail to return. Leave that call
+                    // behind and free the slot so the rest of the batch still runs.
+                    var limit = PolicyRefreshEvents.IsRefresh(evt)
+                        ? TimeSpan.FromSeconds(200)
+                        : TimeSpan.FromSeconds(40);
+                    var finished = await Task.WhenAny(exec, Task.Delay(limit, ct)).ConfigureAwait(false);
+                    ExecutionResult r;
+                    if (finished == exec)
+                        r = await exec.ConfigureAwait(false);
+                    else
+                    {
+                        r = new ExecutionResult
+                        {
+                            CatalogKey = evt.CatalogKey,
+                            EventId = evt.EventId,
+                            Provider = evt.Provider,
+                            Channel = evt.Channel,
+                            StartTime = DateTimeOffset.Now,
+                            EndTime = DateTimeOffset.Now,
+                            GenerationStatus = GenerationStatus.Timeout,
+                            RollbackStatus = "NOT_REQUIRED",
+                            Message = "Шаг не ответил и пропущен, чтобы пакет не останавливался",
+                            Error = "STEP_TIMEOUT"
+                        };
+                    }
                     results[index] = r;
                     progress?.Report(r);
                     if (settings.Execution.DelayBetweenEventsMs > 0)
