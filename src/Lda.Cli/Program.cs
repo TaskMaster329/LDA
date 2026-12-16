@@ -5,6 +5,9 @@ using Lda.Core.Orchestration;
 using Lda.Generators;
 using Lda.Packager;
 
+if (args.Any(a => a.Equals("--credcheck", StringComparison.OrdinalIgnoreCase)))
+    return Lda.Generators.Helpers.NativeHelpers.RunCredCheck();
+
 var rootOption = new Option<string?>("--root", "LDA root (catalog/Logs/Reports)");
 var keysOption = new Option<string[]>("--keys", "Catalog keys Provider:EventId") { AllowMultipleArgumentsPerToken = true };
 var confirmOption = new Option<bool>("--confirm", "Confirm irreversible scenarios");
@@ -39,7 +42,7 @@ runCmd.SetHandler(async (string? rootPath, string[] keys, bool confirm, bool dom
     }
     var orch = new BatchOrchestrator(catalog, GeneratorRegistry.CreateAll());
     var batch = await orch.RunAsync(events, confirm, domain);
-    Console.WriteLine($"Done. Generated={batch.Generated} Failed={batch.Failed} Skipped={batch.Skipped} Report={batch.ReportDirectory}");
+    Console.WriteLine($"Done. Generated={batch.Generated} Failed={batch.Failed} Skipped={batch.Skipped} RollbackFailed={batch.RollbackFailed} Report={batch.ReportDirectory}");
     Environment.ExitCode = batch.Failed == 0 ? 0 : 2;
 }, rootOption, keysOption, confirmOption, domainOption);
 

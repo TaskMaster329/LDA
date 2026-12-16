@@ -95,11 +95,20 @@ internal static class NativeHelpers
         return (name, pass);
     }
 
-    public static void DeleteLocalUser(string name)
+    public static void DeleteLocalUser(string name) => Lda.Core.Accounts.LocalAccountCleanup.Delete(name);
+
+    /// <summary>Exit code for <c>--credcheck</c>: 0 logon ok, 2 rejected, 1 bad arguments.</summary>
+    public static int RunCredCheck()
     {
-        var rc = NetUserDel(null, name);
-        if (rc != 0 && rc != 2221)
-            throw new InvalidOperationException($"NetUserDel={rc}");
+        var user = Environment.GetEnvironmentVariable("LDA_CRED_USER");
+        var domain = Environment.GetEnvironmentVariable("LDA_CRED_DOMAIN");
+        var pass = Environment.GetEnvironmentVariable("LDA_CRED_PASS");
+        if (string.IsNullOrEmpty(user) || pass == null)
+            return 1;
+        var ok = LogonUser(user, string.IsNullOrEmpty(domain) ? null : domain, pass, 3, 0, out var token);
+        if (token != IntPtr.Zero)
+            CloseHandle(token);
+        return ok ? 0 : 2;
     }
 
     public static void SetUserDisabled(string name, bool disabled)
@@ -201,13 +210,40 @@ internal static class NativeHelpers
     /// <summary>NTLM credential check against local SAM — event 4776 when Credential Validation is on.</summary>
     public static bool ValidateCredentials(string userName, string password, bool expectFail = false)
     {
-        var ok = LogonUser(userName, AccountDomain, password, 3 /* NETWORK */, 0, out var token);
-        if (ok)
+        // LogonUser in this process pins a network session, and NetUserDel then returns
+        // 2231 until that session dies. The check runs in a child that exits first.
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exe) || !exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            return ValidateCredentialsHere(userName, password, expectFail);
+
+        var psi = new ProcessStartInfo
         {
-            CloseHandle(token);
-            return !expectFail;
+            FileName = exe,
+            Arguments = "--credcheck",
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        psi.Environment["LDA_CRED_USER"] = userName;
+        psi.Environment["LDA_CRED_DOMAIN"] = AccountDomain;
+        psi.Environment["LDA_CRED_PASS"] = password;
+        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Не запустилась проверка учётных данных");
+        if (!process.WaitForExit(30_000))
+        {
+            try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
+            throw new System.TimeoutException("Проверка учётных данных не завершилась за 30 с");
         }
-        return expectFail;
+        if (process.ExitCode == 1)
+            throw new InvalidOperationException("Проверка учётных данных не получила имя или пароль");
+        var ok = process.ExitCode == 0;
+        return expectFail ? !ok : ok;
+    }
+
+    private static bool ValidateCredentialsHere(string userName, string password, bool expectFail)
+    {
+        var ok = LogonUser(userName, AccountDomain, password, 3 /* NETWORK */, 0, out var token);
+        if (token != IntPtr.Zero)
+            CloseHandle(token);
+        return expectFail ? !ok : ok;
     }
 
     public static void ChangeOwnPassword(string userName, string oldPassword, string newPassword)
@@ -388,15 +424,12 @@ internal static class NativeHelpers
         catch { return false; }
     }
 
-    public static int Run(string file, string args, int timeoutMs = 60_000)
-    {
-        var (code, _, _) = Execute(file, args, timeoutMs);
-        return code;
-    }
+    public static int Run(string file, string args, int timeoutMs = 60_000) =>
+        Execute(file, args, timeoutMs, capture: false).Code;
 
     public static string Capture(string file, string args, int timeoutMs = 30_000)
     {
-        var (_, stdout, stderr) = Execute(file, args, timeoutMs);
+        var (_, stdout, stderr) = Execute(file, args, timeoutMs, capture: true);
         return (stdout + "\n" + stderr).Trim();
     }
 
@@ -414,27 +447,54 @@ internal static class NativeHelpers
         }
     }
 
-    private static (int Code, string Stdout, string Stderr) Execute(string file, string args, int timeoutMs)
+    private static (int Code, string Stdout, string Stderr) Execute(string file, string args, int timeoutMs, bool capture)
     {
         var psi = new ProcessStartInfo
         {
             FileName = ResolveTool(file),
             Arguments = args,
             UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
+            RedirectStandardOutput = capture,
+            RedirectStandardError = capture,
             CreateNoWindow = true
         };
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException($"Cannot start {file}");
-        var stdout = p.StandardOutput.ReadToEndAsync();
-        var stderr = p.StandardError.ReadToEndAsync();
-        if (!p.WaitForExit(timeoutMs))
+        var p = Process.Start(psi) ?? throw new InvalidOperationException($"Cannot start {file}");
+        Task<string>? stdout = null;
+        Task<string>? stderr = null;
+        if (capture)
         {
-            try { p.Kill(entireProcessTree: true); } catch { /* already exited */ }
-            throw new System.TimeoutException($"{file} не завершился за {timeoutMs / 1000} с");
+            stdout = p.StandardOutput.ReadToEndAsync();
+            stderr = p.StandardError.ReadToEndAsync();
         }
-        return (p.ExitCode, stdout.GetAwaiter().GetResult(), stderr.GetAwaiter().GetResult());
+        var code = WaitBounded(p, timeoutMs);
+        var outText = "";
+        var errText = "";
+        if (capture && stdout != null && stderr != null && Task.WhenAll(stdout, stderr).Wait(2_000))
+        {
+            outText = stdout.Result;
+            errText = stderr.Result;
+        }
+        return (code, outText, errText);
     }
+
+    private static int WaitBounded(Process p, int timeoutMs)
+    {
+        var until = Environment.TickCount64 + timeoutMs;
+        while (Environment.TickCount64 < until)
+        {
+            if (GetExitCodeProcess(p.Handle, out var code) && code != 259)
+                return unchecked((int)code);
+            Thread.Sleep(200);
+        }
+        try { TerminateProcess(p.Handle, 1); } catch { /* already gone */ }
+        throw new System.TimeoutException("Процесс не завершился за отведённое время");
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateProcess(IntPtr process, uint exitCode);
 
     public static IDisposable ShortenPipeTimeout(int milliseconds) => new PipeTimeoutScope(milliseconds);
 
@@ -741,9 +801,6 @@ internal static class NativeHelpers
 
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int NetUserAdd(string? server, int level, ref USER_INFO_1 buf, out int parm);
-
-    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
-    private static extern int NetUserDel(string? server, string user);
 
     [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int NetUserGetInfo(string? server, string user, int level, out IntPtr buf);

@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Windows;
 using Lda.Core;
+using Lda.Generators.Helpers;
 
 namespace Lda.App;
 
@@ -8,6 +9,12 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Any(a => a.Equals("--credcheck", StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.Exit(NativeHelpers.RunCredCheck());
+            return;
+        }
+
         base.OnStartup(e);
         if (!LdaPaths.IsAdmin())
         {

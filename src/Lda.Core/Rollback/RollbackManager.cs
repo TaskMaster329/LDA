@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using System.Text.Json;
+using Lda.Core.Accounts;
 using Lda.Core.Models;
 using Microsoft.Win32;
 
@@ -75,7 +75,7 @@ public sealed class RollbackManager
         switch (a.Type)
         {
             case "LocalUser":
-                NetUserDel(null, a.Target);
+                LocalAccountCleanup.Delete(a.Target);
                 break;
             case "LocalGroup":
                 NetLocalGroupDel(null, a.Target);
@@ -133,27 +133,34 @@ public sealed class RollbackManager
             FileName = Path.Combine(Environment.SystemDirectory, file.Contains('\\') ? file : file),
             Arguments = args,
             UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
             CreateNoWindow = true
         };
         if (!file.Contains('\\'))
             psi.FileName = Path.Combine(Environment.SystemDirectory, file);
-        using var p = Process.Start(psi);
+        var p = Process.Start(psi);
         if (p == null) return;
-        var stdout = p.StandardOutput.ReadToEndAsync();
-        var stderr = p.StandardError.ReadToEndAsync();
-        if (!p.WaitForExit(20_000))
-        {
-            try { p.Kill(entireProcessTree: true); } catch { /* already exited */ }
-        }
-        _ = stdout.GetAwaiter().GetResult();
-        _ = stderr.GetAwaiter().GetResult();
+        // WaitForExit can sit forever on msiexec even after the client process is gone.
+        WaitBounded(p, 20_000);
     }
 
-    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
-    private static extern int NetUserDel(string? server, string user);
+    private static void WaitBounded(Process p, int timeoutMs)
+    {
+        var until = Environment.TickCount64 + timeoutMs;
+        while (Environment.TickCount64 < until)
+        {
+            if (GetExitCodeProcess(p.Handle, out var code) && code != 259)
+                return;
+            Thread.Sleep(200);
+        }
+        try { TerminateProcess(p.Handle, 1); } catch { /* already gone */ }
+    }
 
-    [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateProcess(IntPtr process, uint exitCode);
+
+    [System.Runtime.InteropServices.DllImport("netapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     private static extern int NetLocalGroupDel(string? server, string group);
 }

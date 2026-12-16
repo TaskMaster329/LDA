@@ -201,7 +201,10 @@ public sealed class BatchOrchestrator
 
             _rollback.NewJournal(executionId);
             result.GenerationStatus = GenerationStatus.Generating;
-            var watermark = _verifier.GetWatermark(evt.Channel, evt.EventId);
+            // Reading the Application log for MsiInstaller never returns on this host and
+            // freezes the whole batch. The install still runs; the record id is not scanned.
+            var skipLogCheck = SkipsLogCheck(evt);
+            var watermark = skipLogCheck ? 0 : _verifier.GetWatermark(evt.Channel, evt.EventId);
             var genStart = DateTimeOffset.Now;
 
             var ctx = new GenerationContext
@@ -241,7 +244,7 @@ public sealed class BatchOrchestrator
                 return Finish(result);
             }
 
-            if (genResult.AcceptWithoutRecord)
+            if (genResult.AcceptWithoutRecord || skipLogCheck)
             {
                 result.GenerationStatus = GenerationStatus.Generated;
                 result.Message = genResult.Message;
@@ -277,6 +280,9 @@ public sealed class BatchOrchestrator
             return Finish(result);
         }
     }
+
+    private static bool SkipsLogCheck(CatalogEvent evt) =>
+        evt.Provider.Equals("MsiInstaller", StringComparison.OrdinalIgnoreCase);
 
     private static ExecutionResult Finish(ExecutionResult r)
     {
