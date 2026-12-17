@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.ServiceProcess;
 
 namespace Lda.Svc;
@@ -6,11 +7,17 @@ internal static class Program
 {
     private static void Main(string[] args)
     {
+        SetErrorMode(0x0001 | 0x0002 | 0x8000);
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => Environment.Exit(1066);
+
         var positional = args.Where(a => !string.IsNullOrWhiteSpace(a) && !a.StartsWith('-')).ToArray();
         var name = positional.Length > 0 ? positional[0] : "LDA";
         var mode = positional.Length > 1 ? positional[1] : "";
         ServiceBase.Run(new LabService(name, mode));
     }
+
+    [DllImport("kernel32.dll")]
+    private static extern uint SetErrorMode(uint mode);
 }
 
 internal sealed class LabService : ServiceBase

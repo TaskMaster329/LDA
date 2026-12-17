@@ -179,18 +179,35 @@ internal static class NativeHelpers
     /// Real logon session via CreateProcessWithLogonW, without loading a user profile.
     /// Writes 4624 and, when the process exits, 4634.
     /// </summary>
+    private static readonly SemaphoreSlim LogonGate = new(1, 1);
+
     public static void RunAsUser(string userName, string password)
     {
+        if (!LogonGate.Wait(0))
+            throw new System.TimeoutException("Другой вход ещё не завершился");
+
         Exception? error = null;
         var done = new ManualResetEventSlim(false);
         var thread = new Thread(() =>
         {
             try { RunAsUserCore(userName, password); }
             catch (Exception ex) { error = ex; }
-            finally { try { done.Set(); } catch { /* disposed */ } }
+            finally
+            {
+                try { done.Set(); } catch { /* disposed */ }
+                try { LogonGate.Release(); } catch { /* already released */ }
+            }
         })
         { IsBackground = true };
-        thread.Start();
+        try
+        {
+            thread.Start();
+        }
+        catch
+        {
+            LogonGate.Release();
+            throw;
+        }
         if (!done.Wait(15_000))
             throw new System.TimeoutException("Вход учётной записи не завершился за 15 с");
         if (error != null)
@@ -229,10 +246,10 @@ internal static class NativeHelpers
     /// <summary>NTLM credential check against local SAM — event 4776 when Credential Validation is on.</summary>
     public static bool ValidateCredentials(string userName, string password, bool expectFail = false)
     {
-        // LogonUser in this process pins a network session, and NetUserDel then returns
-        // 2231 until that session dies. The check runs in a child that exits first.
-        var exe = Environment.ProcessPath;
-        if (string.IsNullOrEmpty(exe) || !exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        // A second LDA.exe is the WPF window. Starting it from the running lab
+        // crashes or replaces the UI. The console lda.exe is safe; otherwise check here.
+        var exe = CredentialCheckExe();
+        if (exe == null)
             return ValidateCredentialsHere(userName, password, expectFail);
 
         var psi = new ProcessStartInfo
@@ -251,6 +268,23 @@ internal static class NativeHelpers
             throw new InvalidOperationException("Проверка учётных данных не получила имя или пароль");
         var ok = process.ExitCode == 0;
         return expectFail ? !ok : ok;
+    }
+
+    private static string? CredentialCheckExe()
+    {
+        var self = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(self))
+            return null;
+        var dir = Path.GetDirectoryName(self);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            var cli = Path.Combine(dir, "cli", "lda.exe");
+            if (File.Exists(cli))
+                return cli;
+        }
+        if (Path.GetFileName(self).Equals("lda.exe", StringComparison.Ordinal))
+            return self;
+        return null;
     }
 
     private static bool ValidateCredentialsHere(string userName, string password, bool expectFail)
@@ -535,7 +569,11 @@ internal static class NativeHelpers
         if (pid <= 4)
             throw new InvalidOperationException($"Не найден процесс службы {name}");
         using var proc = Process.GetProcessById(pid);
-        proc.Kill(entireProcessTree: true);
+        var image = proc.ProcessName;
+        if (image.Equals("LDA", StringComparison.OrdinalIgnoreCase)
+            || image.Equals("lda", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"Служба {name} указывает на процесс лаборатории");
+        proc.Kill(entireProcessTree: false);
         proc.WaitForExit(10_000);
     }
 

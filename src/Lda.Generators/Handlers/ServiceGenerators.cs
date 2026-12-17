@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using System.Diagnostics.Eventing.Reader;
 using Lda.Core.Models;
+using Lda.Core.Verify;
 using Lda.Generators.Helpers;
 
 namespace Lda.Generators.Handlers;
@@ -207,19 +207,8 @@ public static class ServiceGenerators
 
     private static bool SystemEventExists(int eventId, DateTime sinceUtc)
     {
-        try
-        {
-            var query = new EventLogQuery("System", PathType.LogName, $"*[System[(EventID={eventId})]]")
-            {
-                ReverseDirection = true
-            };
-            using var reader = new EventLogReader(query);
-            using var rec = reader.ReadEvent();
-            return rec?.TimeCreated != null && rec.TimeCreated.Value.ToUniversalTime() >= sinceUtc;
-        }
-        catch
-        {
+        if (!EventLogProbe.TryReadLatest("System", eventId, out _, out var created) || created == null)
             return false;
-        }
+        return created.Value.UtcDateTime >= sinceUtc;
     }
 }

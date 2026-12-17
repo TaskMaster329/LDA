@@ -16,6 +16,16 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
+        DispatcherUnhandledException += (_, args) =>
+        {
+            LdaLog.Error(args.Exception.ToString(), "App");
+            args.Handled = true;
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            LdaLog.Error(args.Exception.ToString(), "App");
+            args.SetObserved();
+        };
         if (!LdaPaths.IsAdmin())
         {
             try
