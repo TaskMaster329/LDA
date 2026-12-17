@@ -74,6 +74,10 @@ public sealed class BatchOrchestrator
             MaxParallel = maxParallel
         };
         batch.ReportDirectory = _reports.Export(batch);
+        LdaLog.Info(
+            $"Пакет {batchId} завершён. OK {batch.Generated}, ошибки {batch.Failed}, пропуск {batch.Skipped}, откат {batch.RollbackFailed}. {batch.ReportDirectory}",
+            "Run",
+            batchId);
         return batch;
     }
 
@@ -156,6 +160,7 @@ public sealed class BatchOrchestrator
                             Message = "Шаг не ответил и пропущен, чтобы пакет не останавливался",
                             Error = "STEP_TIMEOUT"
                         };
+                        LdaLog.Warn($"{evt.CatalogKey} шаг не ответил за {limit.TotalSeconds:0} с и пропущен", "Run");
                     }
                     results[index] = r;
                     progress?.Report(r);
@@ -190,6 +195,7 @@ public sealed class BatchOrchestrator
             StartTime = DateTimeOffset.Now,
             GenerationStatus = GenerationStatus.Preparing
         };
+        LdaLog.Info($"Старт {evt.CatalogKey}", "Run", executionId);
 
         try
         {
@@ -335,6 +341,12 @@ public sealed class BatchOrchestrator
     private static ExecutionResult Finish(ExecutionResult r)
     {
         r.EndTime = DateTimeOffset.Now;
+        var ms = r.EndTime.Value - r.StartTime;
+        var detail = string.IsNullOrWhiteSpace(r.Error) ? r.Message : r.Error;
+        LdaLog.Info(
+            $"{r.CatalogKey} {r.GenerationStatus} откат={r.RollbackStatus} запись={r.EventRecordId?.ToString() ?? "-"} {ms.TotalSeconds:0.0} с {detail}",
+            "Run",
+            r.ExecutionId);
         return r;
     }
 }

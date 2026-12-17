@@ -35,6 +35,11 @@ public partial class MainWindow : Window
         TxtVersion.Text = "v" + LdaPaths.GetVersion();
         GridCatalog.ItemsSource = _visible;
         GridResults.ItemsSource = _results;
+        foreach (var line in LdaLog.Snapshot())
+            AppendLog(line);
+        LdaLog.LineWritten += OnLogLine;
+        Closed += (_, _) => LdaLog.LineWritten -= OnLogLine;
+        LdaLog.Info($"Журнал: {LdaLog.CurrentFile}", "App");
         LoadCatalog();
         LoadSettingsUi();
         RefreshReports();
@@ -347,6 +352,33 @@ public partial class MainWindow : Window
             BtnRun.IsEnabled = true;
             UpdateSelected();
         }
+    }
+
+    private readonly Queue<string> _logLines = new();
+
+    private void OnLogLine(string line)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(() => OnLogLine(line));
+            return;
+        }
+        AppendLog(line);
+    }
+
+    private void AppendLog(string line)
+    {
+        _logLines.Enqueue(line);
+        while (_logLines.Count > 400)
+            _logLines.Dequeue();
+        TxtLog.Text = string.Join(Environment.NewLine, _logLines);
+        TxtLog.ScrollToEnd();
+    }
+
+    private void BtnOpenLog_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(LdaPaths.LogsDir);
+        Process.Start(new ProcessStartInfo(LdaPaths.LogsDir) { UseShellExecute = true });
     }
 
     private void BtnCancel_Click(object sender, RoutedEventArgs e)
